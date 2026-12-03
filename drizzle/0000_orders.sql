@@ -1,0 +1,8 @@
+CREATE TABLE orders (
+ id TEXT PRIMARY KEY NOT NULL,
+ email TEXT NOT NULL,
+ items TEXT NOT NULL,
+ total_toman INTEGER NOT NULL,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ status TEXT NOT NULL DEFAULT 'requested'
+);
