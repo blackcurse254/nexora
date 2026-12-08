@@ -38,6 +38,9 @@
                 </a>
                 @auth
                     <a class="button button-quiet account-link" href="{{ route('dashboard') }}">حساب کاربری</a>
+                    @can('access-admin')
+                        <a class="button button-quiet account-link" href="{{ route('admin.dashboard') }}">مدیریت</a>
+                    @endcan
                     <form class="logout-form" method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button class="button button-quiet account-link" type="submit">خروج</button>
@@ -55,7 +58,7 @@
 
         <div class="search-panel" id="search-panel" hidden>
             <div class="container">
-                <label for="store-search">جست‌وجو در محصولات نمایشی</label>
+                <label for="store-search">جست‌وجو در محصولات</label>
                 <div class="search-field">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.3 4.3"></path></svg>
                     <input id="store-search" type="search" placeholder="مثلاً هوش مصنوعی یا VPN" autocomplete="off">
@@ -79,6 +82,9 @@
             @else
                 <div class="mobile-account-actions">
                     <a class="button button-quiet" href="{{ route('dashboard') }}">حساب کاربری</a>
+                    @can('access-admin')
+                        <a class="button button-quiet" href="{{ route('admin.dashboard') }}">پنل مدیریت</a>
+                    @endcan
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button class="button button-quiet" type="submit">خروج</button>
@@ -102,7 +108,7 @@
                     </div>
                     <div class="hero-note">
                         <span class="status-pulse" aria-hidden="true"></span>
-                        <span>فروشگاه در حال آماده‌سازی است</span>
+                        <span>{{ $products->count() ? 'کاتالوگ محصولات NEXORA' : 'کاتالوگ به‌زودی تکمیل می‌شود' }}</span>
                     </div>
                 </div>
 
@@ -136,41 +142,47 @@
                         <h2>از کجا شروع کنیم؟</h2>
                         <p>دنیای دیجیتال، دسته‌بندی‌شده برای تو</p>
                     </div>
-                    <span class="section-index" aria-hidden="true">۰۱ <i>/</i> ۰۶</span>
+                    <span class="section-index" aria-hidden="true">۰۱ <i>/</i> {{ sprintf('%02d', $categories->count()) }}</span>
                 </div>
 
                 <div class="category-grid">
-                    <a class="category-card" href="#products" data-filter="ai">
-                        <span class="category-icon icon-violet" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 5v4m0 14v4M5 16h4m14 0h4M8.2 8.2l2.9 2.9m9.8 9.8 2.9 2.9m0-15.6-2.9 2.9m-9.8 9.8-2.9 2.9"></path><circle cx="16" cy="16" r="6"></circle><circle cx="16" cy="16" r="2"></circle></svg></span>
-                        <span class="category-title">هوش مصنوعی</span><span class="category-subtitle">AI &amp; Intelligence</span>
-                        <span class="category-arrow" aria-hidden="true">↙</span>
-                    </a>
-                    <a class="category-card" href="#products" data-filter="subscription">
-                        <span class="category-icon icon-blue" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m16 4 3.7 7.5 8.3 1.2-6 5.8 1.4 8.2-7.4-3.9-7.4 3.9 1.4-8.2-6-5.8 8.3-1.2L16 4Z"></path></svg></span>
-                        <span class="category-title">اشتراک‌های ویژه</span><span class="category-subtitle">Premium Subscriptions</span>
-                        <span class="category-arrow" aria-hidden="true">↙</span>
-                    </a>
-                    <a class="category-card" href="#products" data-filter="vpn">
-                        <span class="category-icon icon-cyan" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 4 26 8v7c0 6.1-4.1 10.2-10 13-5.9-2.8-10-6.9-10-13V8l10-4Z"></path><path d="M12.5 16.2 15 18.7l5-5"></path></svg></span>
-                        <span class="category-title">خدمات VPN</span><span class="category-subtitle">VPN Services</span>
-                        <span class="category-arrow" aria-hidden="true">↙</span>
-                    </a>
-                    <a class="category-card" href="#products" data-filter="gaming">
-                        <span class="category-icon icon-pink" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9 10h14a5 5 0 0 1 4.8 6.4l-1.5 5.2a3 3 0 0 1-4.8 1.4L18 20h-4l-3.5 3a3 3 0 0 1-4.8-1.4l-1.5-5.2A5 5 0 0 1 9 10Z"></path><path d="M10 14v5m-2.5-2.5h5m8-1h.1m3 3h.1"></path></svg></span>
-                        <span class="category-title">گیمینگ و آیتم‌ها</span><span class="category-subtitle">Gaming &amp; Game Items</span>
-                        <span class="category-arrow" aria-hidden="true">↙</span>
-                    </a>
-                    <a class="category-card" href="#products" data-filter="gift">
-                        <span class="category-icon icon-gold" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 14h22v14H5zM3 9h26v5H3zM16 9v19"></path><path d="M16 9H9.8a3.3 3.3 0 1 1 3.3-3.3C13.1 8 16 9 16 9Zm0 0h6.2a3.3 3.3 0 1 0-3.3-3.3C18.9 8 16 9 16 9Z"></path></svg></span>
-                        <span class="category-title">گیفت کارت</span><span class="category-subtitle">Gift Cards</span>
-                        <span class="category-arrow" aria-hidden="true">↙</span>
-                    </a>
-                    <a class="category-card" href="#products" data-filter="digital">
-                        <span class="category-icon icon-green" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="22" rx="5"></rect><path d="M12 12h8v8h-8zM12 5v4m8-4v4M12 23v4m8-4v4M5 12h4m14 0h4M5 20h4m14 0h4"></path></svg></span>
-                        <span class="category-title">خدمات دیجیتال</span><span class="category-subtitle">Digital Services</span>
-                        <span class="category-arrow" aria-hidden="true">↙</span>
-                    </a>
+                    @forelse ($categories as $category)
+                        <a class="category-card category-card--cover" href="{{ $category->children->isNotEmpty() ? '#category-subcategories-'.$category->id : '#products' }}"
+                            @if ($category->children->isNotEmpty())
+                                aria-controls="category-subcategories-{{ $category->id }}" aria-expanded="false" data-category-toggle
+                            @else
+                                data-filter="{{ $category->slug }}"
+                            @endif>
+                            <span class="category-cover">
+                                @if ($category->image_path)
+                                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($category->image_path) }}" alt="دسته‌بندی {{ $category->name }}" width="640" height="360" loading="lazy" decoding="async">
+                                @else
+                                    <span class="category-cover-fallback" aria-hidden="true"><span>{{ mb_substr($category->name, 0, 1) }}</span></span>
+                                @endif
+                            </span>
+                            <span class="category-card-copy">
+                                <span class="category-title">{{ $category->name }}</span>
+                                <span class="category-subtitle" dir="ltr">{{ $category->slug }}</span>
+                            </span>
+                            <span class="category-arrow" aria-hidden="true">↙</span>
+                        </a>
+                    @empty
+                        <p class="catalog-note">دسته‌بندی فعال برای نمایش ثبت نشده است.</p>
+                    @endforelse
                 </div>
+
+                @foreach ($categories as $category)
+                    @if ($category->children->isNotEmpty())
+                        <div class="category-subcategories" id="category-subcategories-{{ $category->id }}" role="group" aria-label="زیر‌دسته‌های {{ $category->name }}" hidden>
+                            <p class="category-subcategories-title">زیر‌دسته‌های {{ $category->name }}</p>
+                            <div class="category-subcategory-links">
+                                @foreach ($category->children as $child)
+                                    <a class="category-subcategory-link" href="#products" data-filter="{{ $child->slug }}">{{ $child->name }}</a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                @endforeach
             </div>
         </section>
 
@@ -180,67 +192,36 @@
                     <div class="heading-copy">
                         <span class="section-kicker">CURATED FOR YOUR NEXT</span>
                         <h2>محصولات منتخب</h2>
-                        <p>پیش‌نمایش دسته‌های محصول؛ اطلاعات خرید هنوز فعال نیست.</p>
+                        <p>محصولات فعال و قیمت‌های ثبت‌شده در کاتالوگ فروشگاه.</p>
                     </div>
-                    <span class="demo-label"><span aria-hidden="true">✳</span> محتوای نمایشی</span>
+                    <span class="demo-label"><span aria-hidden="true">✳</span> {{ $products->count() }} محصول</span>
                 </div>
 
                 <div class="product-grid">
-                    <article class="product-card" data-category="ai" data-search="هوش مصنوعی ابزارهای هوشمند AI">
-                        <div class="product-art product-art-ai">
-                            <span class="product-art-index">NX / 01</span><span class="product-art-symbol" aria-hidden="true">✳</span>
-                            <span class="product-art-word">INTELLIGENCE</span>
-                            <span class="product-badge">نمونه نمایشی</span>
-                        </div>
-                        <div class="product-content">
-                            <div class="product-meta"><span>هوش مصنوعی</span><span class="availability"><i></i> دمو</span></div>
-                            <h3>ابزارهای هوشمند</h3>
-                            <p>پیش‌نمایش جایگاه اشتراک‌ها و سرویس‌های AI.</p>
-                            <div class="product-footer"><span class="product-price">قیمت‌گذاری نشده</span><a href="#offers" class="text-link">جزئیات <span aria-hidden="true">←</span></a></div>
-                        </div>
-                    </article>
-                    <article class="product-card" data-category="subscription" data-search="اشتراک حرفه‌ای نرم افزار premium">
-                        <div class="product-art product-art-subscription">
-                            <span class="product-art-index">NX / 02</span><span class="product-art-symbol" aria-hidden="true">◈</span>
-                            <span class="product-art-word">PREMIUM</span>
-                            <span class="product-badge">نمونه نمایشی</span>
-                        </div>
-                        <div class="product-content">
-                            <div class="product-meta"><span>اشتراک‌ها</span><span class="availability"><i></i> دمو</span></div>
-                            <h3>اشتراک‌های حرفه‌ای</h3>
-                            <p>جایگاهی برای سرویس‌ها و ابزارهای منتخب.</p>
-                            <div class="product-footer"><span class="product-price">قیمت‌گذاری نشده</span><a href="#offers" class="text-link">جزئیات <span aria-hidden="true">←</span></a></div>
-                        </div>
-                    </article>
-                    <article class="product-card" data-category="vpn" data-search="VPN وی پی ان اتصال امن">
-                        <div class="product-art product-art-vpn">
-                            <span class="product-art-index">NX / 03</span><span class="product-art-symbol" aria-hidden="true">⌁</span>
-                            <span class="product-art-word">PRIVATE ACCESS</span>
-                            <span class="product-badge">نمونه نمایشی</span>
-                        </div>
-                        <div class="product-content">
-                            <div class="product-meta"><span>خدمات VPN</span><span class="availability"><i></i> دمو</span></div>
-                            <h3>دسترسی خصوصی</h3>
-                            <p>پیش‌نمایش دسته خدمات دسترسی و اتصال.</p>
-                            <div class="product-footer"><span class="product-price">قیمت‌گذاری نشده</span><a href="#offers" class="text-link">جزئیات <span aria-hidden="true">←</span></a></div>
-                        </div>
-                    </article>
-                    <article class="product-card" data-category="gift" data-search="گیفت کارت هدیه اعتبار دیجیتال">
-                        <div class="product-art product-art-gift">
-                            <span class="product-art-index">NX / 04</span><span class="product-art-symbol" aria-hidden="true">✧</span>
-                            <span class="product-art-word">DIGITAL GIFT</span>
-                            <span class="product-badge">نمونه نمایشی</span>
-                        </div>
-                        <div class="product-content">
-                            <div class="product-meta"><span>گیفت کارت</span><span class="availability"><i></i> دمو</span></div>
-                            <h3>اعتبار دیجیتال</h3>
-                            <p>جایگاهی برای کارت‌های هدیه و اعتبار سرویس‌ها.</p>
-                            <div class="product-footer"><span class="product-price">قیمت‌گذاری نشده</span><a href="#offers" class="text-link">جزئیات <span aria-hidden="true">←</span></a></div>
-                        </div>
-                    </article>
+                    @forelse ($products as $product)
+                        @php($variant = $product->variants->first())
+                        <article class="product-card" data-category="{{ $product->category->slug }}" data-search="{{ $product->name }} {{ $product->category->name }} {{ $product->short_description }}">
+                            <div class="product-art product-art-ai">
+                                @if ($product->image)
+                                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image) }}" alt="{{ $product->name }}" loading="lazy" style="width:100%;height:100%;object-fit:cover">
+                                @else
+                                    <span class="product-art-symbol" aria-hidden="true">N</span>
+                                @endif
+                                @if ($product->is_featured)<span class="product-badge">منتخب</span>@endif
+                            </div>
+                            <div class="product-content">
+                                <div class="product-meta"><span>{{ $product->category->name }}</span><span class="availability"><i></i> موجودی هنگام سفارش بررسی می‌شود</span></div>
+                                <h3>{{ $product->name }}</h3>
+                                <p>{{ $product->short_description }}</p>
+                                <div class="product-footer"><span class="product-price">{{ \App\Support\Money::formatToman((string) $variant->retail_price) }} تومان</span><span class="text-link">{{ $product->variants->count() }} گونه</span></div>
+                            </div>
+                        </article>
+                    @empty
+                        <p class="catalog-note">در حال حاضر محصول فعالی در فروشگاه موجود نیست.</p>
+                    @endforelse
                 </div>
-                <p class="empty-results" role="status" hidden>برای این دسته نمونه‌ای در پیش‌نمایش موجود نیست.</p>
-                <p class="catalog-note">این موارد فقط برای نمایش رابط کاربری هستند؛ قیمت، موجودی و امکان سفارش پس از اتصال کاتالوگ واقعی نمایش داده می‌شود.</p>
+                <p class="empty-results" role="status" hidden>محصولی با این مشخصات پیدا نشد.</p>
+                <p class="catalog-note">موجودی تأمین‌کننده ممکن است نیازمند تأیید باشد؛ خرید آنلاین هنوز فعال نشده است.</p>
             </div>
         </section>
 
@@ -250,7 +231,7 @@
                     <span class="section-kicker">A PLACE FOR WHAT'S NEXT</span>
                     <h2>پیشنهادهای ویژه،<br><span>در راه‌اند.</span></h2>
                     <p>این بخش برای نمایش پیشنهادهای آینده طراحی شده است. هنوز محصول تخفیف‌خورده یا پیشنهاد واقعی در فروشگاه ثبت نشده.</p>
-                    <a class="button button-outline" href="#products">مرور پیش‌نمایش محصولات <span aria-hidden="true">←</span></a>
+                    <a class="button button-outline" href="#products">مرور محصولات <span aria-hidden="true">←</span></a>
                 </div>
                 <div class="offer-preview" aria-label="پیش‌نمایش نمایشی پیشنهادها">
                     <div class="offer-preview-top"><span>COMING INTO FOCUS</span><span>NX—004</span></div>
@@ -270,10 +251,11 @@
                     <a class="text-link" href="#categories">کشف دسته‌بندی‌ها <span aria-hidden="true">←</span></a>
                 </div>
                 <div class="popular-list">
-                    <a class="popular-item" href="#products" data-filter="ai"><span class="popular-number">۰۱</span><span class="popular-item-icon">✳</span><span class="popular-item-copy"><strong>ابزارهای هوشمند</strong><small>AI &amp; Intelligence</small></span><span class="popular-arrow" aria-hidden="true">↙</span></a>
-                    <a class="popular-item" href="#products" data-filter="gaming"><span class="popular-number">۰۲</span><span class="popular-item-icon">⌘</span><span class="popular-item-copy"><strong>دنیای گیمینگ</strong><small>Gaming &amp; Game Items</small></span><span class="popular-arrow" aria-hidden="true">↙</span></a>
-                    <a class="popular-item" href="#products" data-filter="digital"><span class="popular-number">۰۳</span><span class="popular-item-icon">◈</span><span class="popular-item-copy"><strong>خدمات دیجیتال</strong><small>Digital Services</small></span><span class="popular-arrow" aria-hidden="true">↙</span></a>
-                    <p class="popular-note">پیشنهادهای این بخش نمونه طراحی‌اند؛ رتبه‌بندی یا آمار فروش نمایش داده نمی‌شود.</p>
+                    @forelse ($categories->take(4) as $index => $category)
+                        <a class="popular-item" href="#products" data-filter="{{ $category->slug }}"><span class="popular-number">{{ sprintf('%02d', $index + 1) }}</span><span class="popular-item-icon">◈</span><span class="popular-item-copy"><strong>{{ $category->name }}</strong><small>{{ $category->products_count }} محصول فعال</small></span><span class="popular-arrow" aria-hidden="true">↙</span></a>
+                    @empty
+                        <p class="popular-note">دسته‌بندی فعالی برای نمایش وجود ندارد.</p>
+                    @endforelse
                 </div>
             </div>
         </section>
@@ -291,7 +273,7 @@
                 <div class="benefit-grid">
                     <article class="benefit-item"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-7l1-7Z"></path></svg></span><h3>تحویل سریع</h3><p>طراحی جریان سفارش با قابلیت پشتیبانی از تحویل خودکار یا پردازش دستی، پس از راه‌اندازی فروشگاه.</p></article>
                     <article class="benefit-item"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"></path></svg></span><h3>پرداخت امن</h3><p>تجربه‌ای شفاف و امن برای پرداخت، آماده اتصال به درگاه و زیرساخت پرداخت در مرحله بعد.</p></article>
-                    <article class="benefit-item"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path><circle cx="8" cy="7" r="2"></circle><circle cx="16" cy="12" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></span><h3>چندین تأمین‌کننده</h3><p>ساختار آینده برای مدیریت موجودی و پیشنهادهای متفاوت، بدون وابستگی رابط کاربری به یک تأمین‌کننده.</p></article>
+                    <article class="benefit-item"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path><circle cx="8" cy="7" r="2"></circle><circle cx="16" cy="12" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></span><h3>چندین تأمین‌کننده</h3><p>کاتالوگ از چند تأمین‌کننده پشتیبانی می‌کند؛ تأیید موجودی و اتصال سرویس‌ها در مراحل بعد انجام می‌شود.</p></article>
                     <article class="benefit-item"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z"></path><path d="M8 9h8m-8 4h5"></path></svg></span><h3>پشتیبانی مشتریان</h3><p>جایگاهی برای راهنمایی و پیگیری سفارش‌ها؛ مسیرهای ارتباطی پس از آماده‌شدن خدمات تکمیل می‌شوند.</p></article>
                 </div>
             </div>

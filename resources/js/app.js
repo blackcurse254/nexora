@@ -73,7 +73,7 @@ function filterProducts() {
     if (emptyResults) emptyResults.hidden = visibleCount > 0;
     if (searchFeedback) {
         searchFeedback.textContent = query
-            ? (visibleCount ? `${visibleCount} نتیجه در محتوای نمایشی` : 'نتیجه‌ای در محتوای نمایشی پیدا نشد.')
+            ? (visibleCount ? `${visibleCount} نتیجه` : 'نتیجه‌ای پیدا نشد.')
             : '';
     }
 }
@@ -87,6 +87,30 @@ document.querySelectorAll('[data-filter]').forEach((link) => {
         filterProducts();
         closeMobileMenu();
         closeSearch();
+    });
+});
+
+const categoryToggles = [...document.querySelectorAll('[data-category-toggle]')];
+
+categoryToggles.forEach((toggle) => {
+    toggle.addEventListener('click', (event) => {
+        event.preventDefault();
+        const subcategories = document.getElementById(toggle.getAttribute('aria-controls'));
+        if (!subcategories) return;
+
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        categoryToggles.forEach((otherToggle) => {
+            const otherSubcategories = document.getElementById(otherToggle.getAttribute('aria-controls'));
+            if (otherSubcategories) otherSubcategories.hidden = true;
+            otherToggle.setAttribute('aria-expanded', 'false');
+        });
+
+        subcategories.hidden = expanded;
+        toggle.setAttribute('aria-expanded', String(!expanded));
+        selectedCategory = '';
+        if (searchInput) searchInput.value = '';
+        filterProducts();
+        if (!expanded) subcategories.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
 });
 

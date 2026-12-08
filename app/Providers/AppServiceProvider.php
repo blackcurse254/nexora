@@ -3,6 +3,15 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use App\Models\Fulfillment;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\User;
+use App\Policies\FulfillmentPolicy;
+use App\Policies\OrderPolicy;
+use App\Policies\PaymentPolicy;
+use App\Services\SupplierSelectionService;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -15,7 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(SupplierSelectionService::class, fn () => new SupplierSelectionService(
+            (bool) config('commerce.prefer_supplier_reliability', true),
+        ));
     }
 
     /**
@@ -23,6 +34,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::define('access-admin', fn (User $user): bool => $user->isAdmin());
+
+        Gate::policy(Order::class, OrderPolicy::class);
+        Gate::policy(Payment::class, PaymentPolicy::class);
+        Gate::policy(Fulfillment::class, FulfillmentPolicy::class);
+
         $this->configureDefaults();
     }
 
