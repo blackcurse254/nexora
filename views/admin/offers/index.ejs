@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+
+<div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-extrabold text-white">پیشنهادهای تأمین‌کنندگان و قیمت تمام‌شده</h1>
+    <a href="/admin/supplier-offers/create" class="px-4 py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">+ پیشنهاد جدید</a>
+</div>
+
+<div class="admin-table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>محصول / گونه</th>
+                <th>تأمین‌کننده</th>
+                <th>هزینه خرید (محرمانه ادمین)</th>
+                <th>نوع انبار</th>
+                <th>موجودی آزاد</th>
+                <th>وضعیت</th>
+                <th>عملیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% offers.forEach(function(o) { %>
+            <tr>
+                <td>
+                    <span class="block font-bold text-white"><%= o.variant?.product?.name || '—' %></span>
+                    <span class="block text-xs text-slate-400 font-mono-code"><%= o.variant?.sku || '' %> · <%= o.variant?.name || '' %></span>
+                </td>
+                <td class="font-mono-code text-xs text-cyan-300"><%= o.supplier.code %></td>
+                <td class="font-mono-code text-xs text-white tabular-nums"><%= o.wholesale_cost %> <%= o.currency %></td>
+                <td class="font-mono-code text-xs text-slate-300"><%= o.inventory_type %></td>
+                <td class="tabular-nums text-white"><%= o.inventory_type === 'unlimited' ? '∞' : persianDigits(o.available_quantity) %></td>
+                <td class="font-mono-code text-xs <%= o.status === 'active' ? 'text-emerald-400' : 'text-rose-400' %>"><%= o.status %></td>
+                <td>
+                    <div class="flex items-center gap-2">
+                        <a href="/admin/supplier-offers/<%= o.id %>/edit" class="px-3 py-1 rounded border border-white/15 text-xs text-slate-200 hover:bg-white/5">ویرایش</a>
+                        <form method="POST" action="/admin/supplier-offers/<%= o.id %>?_method=DELETE">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit" class="px-3 py-1 rounded bg-rose-500/15 text-rose-200 text-xs cursor-pointer">غیرفعال</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+
+<%- include('../partials/footer') %>

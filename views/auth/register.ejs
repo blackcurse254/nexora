@@ -1,0 +1,41 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<main class="nx-container py-14 max-w-md">
+    <div class="nx-panel p-7 sm:p-8 space-y-6">
+        <div class="space-y-1">
+            <h1 class="text-2xl font-extrabold text-white"><%= t.register %></h1>
+            <p class="text-xs text-slate-400">
+                <%= lang === 'en' ? 'Create your NEXORA customer account.' : 'حساب کاربری نکسورا را برای پیگیری سفارش‌ها و دریافت لایسنس‌ها بسازید.' %>
+            </p>
+        </div>
+
+        <form method="POST" action="/register" class="space-y-4">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5"><%= lang === 'en' ? 'Full Name' : 'نام و نام خانوادگی' %></label>
+                <input type="text" name="name" required value="<%= old.name || '' %>" class="nx-input">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5"><%= lang === 'en' ? 'Email' : 'ایمیل' %></label>
+                <input type="email" name="email" required value="<%= old.email || '' %>" class="nx-input" dir="ltr" placeholder="you@example.com">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5"><%= lang === 'en' ? 'Password (min 8 chars)' : 'رمز عبور (حداقل ۸ کاراکتر)' %></label>
+                <input type="password" name="password" required minlength="8" class="nx-input" dir="ltr">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5"><%= lang === 'en' ? 'Confirm Password' : 'تکرار رمز عبور' %></label>
+                <input type="password" name="password_confirmation" required minlength="8" class="nx-input" dir="ltr">
+            </div>
+            <button type="submit" class="nx-btn nx-btn-primary w-full"><%= t.register %></button>
+        </form>
+
+        <p class="text-xs text-slate-400 pt-2 border-t border-white/10">
+            <%= lang === 'en' ? 'Already registered?' : 'قبلاً ثبت‌نام کرده‌اید؟' %>
+            <a href="/login" class="text-cyan-300 hover:underline font-semibold"><%= t.login %></a>
+        </p>
+    </div>
+</main>
+
+<%- include('../partials/footer') %>

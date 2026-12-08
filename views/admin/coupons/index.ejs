@@ -1,0 +1,78 @@
+<%- include('../partials/header') %>
+
+<h1 class="text-2xl font-extrabold text-white">مدیریت کدهای تخفیف</h1>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <form method="POST" action="/admin/coupons" class="lg:col-span-4 admin-card p-6 space-y-4">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <h2 class="text-base font-bold text-white">ایجاد کد تخفیف جدید</h2>
+        <div>
+            <label class="block text-xs text-slate-400 mb-1">کد (حروف بزرگ لاتین)</label>
+            <input type="text" name="code" required class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm font-mono-code uppercase" dir="ltr" placeholder="SUMMER20">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">نوع تخفیف</label>
+                <select name="type" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm">
+                    <option value="percent">درصدی (%)</option>
+                    <option value="fixed">مبلغ ثابت (تومان)</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">مقدار</label>
+                <input type="number" name="value" required min="1" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm" dir="ltr">
+            </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">حداقل سبد (تومان)</label>
+                <input type="number" name="min_order_toman" value="0" min="0" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm" dir="ltr">
+            </div>
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">سقف مصرف</label>
+                <input type="number" name="max_uses" value="100" min="1" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm" dir="ltr">
+            </div>
+        </div>
+        <div>
+            <label class="block text-xs text-slate-400 mb-1">توضیح</label>
+            <input type="text" name="description" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm">
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold cursor-pointer">ایجاد کد تخفیف</button>
+    </form>
+
+    <div class="lg:col-span-8 admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>کد</th>
+                    <th>نوع / مقدار</th>
+                    <th>حداقل خرید</th>
+                    <th>مصرف</th>
+                    <th>وضعیت</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% coupons.forEach(function(c) { %>
+                <tr>
+                    <td class="font-mono-code font-bold text-cyan-300"><%= c.code %></td>
+                    <td class="tabular-nums text-white"><%= c.type === 'percent' ? c.value + '٪' : formatToman(c.value) + ' تومان' %></td>
+                    <td class="tabular-nums text-slate-300"><%= formatToman(c.min_order_toman) %> تومان</td>
+                    <td class="tabular-nums text-slate-300"><%= c.used_count %> / <%= c.max_uses %></td>
+                    <td class="font-mono-code text-xs <%= c.status === 'active' ? 'text-emerald-400' : 'text-rose-400' %>"><%= c.status %></td>
+                    <td>
+                        <form method="POST" action="/admin/coupons/<%= c.id %>/toggle">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit" class="px-3 py-1 rounded border border-white/15 text-xs text-slate-200 hover:bg-white/5 cursor-pointer">
+                                <%= c.status === 'active' ? 'غیرفعال کردن' : 'فعال‌سازی' %>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

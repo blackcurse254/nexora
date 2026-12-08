@@ -1,0 +1,94 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<main class="nx-container py-10 max-w-4xl space-y-8">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <p class="text-xs font-mono-code text-cyan-300"><%= order.order_number %></p>
+            <h1 class="text-2xl font-extrabold text-white mt-1">
+                <%= lang === 'en' ? 'Order Details & Digital Delivery' : 'جزئیات سفارش و تحویل دیجیتال' %>
+            </h1>
+        </div>
+        <div class="flex items-center gap-2">
+            <% if (order.status === 'pending_payment' && order.payment) { %>
+                <a href="/payments/sandbox/<%= encodeURIComponent(order.payment.authority) %>" class="nx-btn nx-btn-primary text-xs">
+                    <%= lang === 'en' ? 'Complete Payment' : 'تکمیل پرداخت' %>
+                </a>
+            <% } %>
+            <% if (['pending_payment', 'processing'].includes(order.status)) { %>
+                <form method="POST" action="/orders/<%= order.id %>/cancel">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="nx-btn nx-btn-danger text-xs">
+                        <%= lang === 'en' ? 'Cancel Order' : 'لغو سفارش و آزادسازی موجودی' %>
+                    </button>
+                </form>
+            <% } %>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div class="nx-card p-4">
+            <span class="block text-xs text-slate-400"><%= lang === 'en' ? 'Order Status' : 'وضعیت سفارش' %></span>
+            <span class="block font-bold text-white mt-1 font-mono-code text-sm"><%= order.status %></span>
+        </div>
+        <div class="nx-card p-4">
+            <span class="block text-xs text-slate-400"><%= lang === 'en' ? 'Payment' : 'وضعیت پرداخت' %></span>
+            <span class="block font-bold text-cyan-300 mt-1 font-mono-code text-sm"><%= order.payment_status %></span>
+        </div>
+        <div class="nx-card p-4">
+            <span class="block text-xs text-slate-400"><%= lang === 'en' ? 'Target Account' : 'اکانت مقصد' %></span>
+            <span class="block font-semibold text-white mt-1 text-xs font-mono-code truncate"><%= order.target_account %></span>
+        </div>
+        <div class="nx-card p-4">
+            <span class="block text-xs text-slate-400"><%= lang === 'en' ? 'Total Paid' : 'مبلغ کل' %></span>
+            <span class="block font-extrabold text-white mt-1 tabular-nums text-sm"><%= formatToman(order.total_toman) %> <%= t.toman %></span>
+        </div>
+    </div>
+
+    <section class="space-y-4">
+        <h2 class="text-lg font-bold text-white"><%= lang === 'en' ? 'Items & Fulfillment Vault' : 'اقلام و اطلاعات تحویل رمزنگاری‌شده' %></h2>
+        <% order.items.forEach(function(item) { %>
+        <div class="nx-panel p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
+                <div>
+                    <h3 class="font-bold text-white"><%= item.product_name_snapshot %> — <%= item.variant_name_snapshot %></h3>
+                    <p class="text-xs text-slate-400 mt-0.5 font-mono-code">SKU: <%= item.sku_snapshot %> · Qty: <%= item.quantity %></p>
+                </div>
+                <span class="font-bold text-white tabular-nums text-sm"><%= formatToman(item.line_total_toman) %> <%= t.toman %></span>
+            </div>
+
+            <% if (item.fulfillment && item.fulfillment.payload) { %>
+                <div class="rounded-xl bg-[#0b0e1c] border border-emerald-500/35 p-4 space-y-3 text-sm">
+                    <p class="text-xs font-bold text-emerald-300">
+                        <%= lang === 'en' ? 'Fulfillment Unlocked (AES-256 Decrypted)' : 'تحویل دیجیتال آماده استفاده (رمزگشایی‌شده برای مالک سفارش)' %>
+                    </p>
+                    <% if (item.fulfillment.payload.license_key) { %>
+                        <div>
+                            <span class="text-xs text-slate-400 block">License / Redeem Code:</span>
+                            <code class="block mt-1 p-2.5 rounded-lg bg-black/50 text-cyan-300 font-mono-code text-sm select-all"><%= item.fulfillment.payload.license_key %></code>
+                        </div>
+                    <% } %>
+                    <% if (item.fulfillment.payload.account_email) { %>
+                        <p class="text-xs text-slate-300">Account: <span class="font-mono-code text-white"><%= item.fulfillment.payload.account_email %></span></p>
+                    <% } %>
+                    <% if (item.fulfillment.payload.config_text) { %>
+                        <div>
+                            <span class="text-xs text-slate-400 block">WireGuard Config Payload:</span>
+                            <pre class="mt-1 p-3 rounded-lg bg-black/50 text-cyan-300 font-mono-code text-xs overflow-x-auto select-all"><%= item.fulfillment.payload.config_text %></pre>
+                        </div>
+                    <% } %>
+                    <% if (item.fulfillment.payload.instructions) { %>
+                        <p class="text-xs text-slate-300 leading-relaxed"><%= item.fulfillment.payload.instructions %></p>
+                    <% } %>
+                </div>
+            <% } else { %>
+                <p class="text-xs text-slate-400">
+                    <%= item.fulfillment?.notes || (order.payment_status === 'paid' ? 'در صف فعال‌سازی توسط تیم عملیات.' : 'اطلاعات تحویل پس از تأیید پرداخت نمایش داده می‌شود.') %>
+                </p>
+            <% } %>
+        </div>
+        <% }) %>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

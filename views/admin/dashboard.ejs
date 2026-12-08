@@ -1,0 +1,143 @@
+<%- include('partials/header') %>
+
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+        <h1 class="text-2xl font-extrabold text-white">پیشخوان مدیریت نکسورا</h1>
+        <p class="text-xs text-slate-400 mt-1">نمای کلی فروش، وضعیت سفارش‌ها، موجودی و اتصال زیرساخت</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <form method="POST" action="/admin/firestore-sync">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="px-4 py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold cursor-pointer">
+                همگام‌سازی کاتالوگ با Firestore
+            </button>
+        </form>
+        <a href="/admin/products/create" class="px-4 py-2.5 rounded-lg border border-white/15 text-xs text-slate-200 hover:bg-white/5">+ محصول جدید</a>
+    </div>
+</div>
+
+<!-- Primary KPI Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="admin-card p-5 space-y-1">
+        <span class="text-xs text-slate-400">مجموع فروش تأییدشده</span>
+        <p class="text-2xl font-extrabold text-cyan-300 tabular-nums"><%= formatToman(metrics.totalSales) %> <span class="text-xs font-normal text-slate-400">تومان</span></p>
+    </div>
+    <div class="admin-card p-5 space-y-1">
+        <span class="text-xs text-slate-400">سفارش‌ها (در انتظار / تکمیل‌شده)</span>
+        <p class="text-2xl font-extrabold text-white tabular-nums">
+            <%= persianDigits(metrics.orderCount) %>
+            <span class="text-xs font-normal text-slate-400">(<%= persianDigits(metrics.pendingOrdersCount) %> در انتظار / <%= persianDigits(metrics.completedOrdersCount) %> تکمیل)</span>
+        </p>
+    </div>
+    <div class="admin-card p-5 space-y-1">
+        <span class="text-xs text-slate-400">محصولات فعال و تأمین‌کنندگان</span>
+        <p class="text-2xl font-extrabold text-white tabular-nums">
+            <%= persianDigits(metrics.activeProductsCount) %> محصول · <%= persianDigits(metrics.activeSupplierCount) %> تأمین‌کننده
+        </p>
+    </div>
+    <div class="admin-card p-5 space-y-1">
+        <span class="text-xs text-slate-400">هشدار کمبود موجودی (≤ ۱۰)</span>
+        <p class="text-2xl font-extrabold <%= metrics.lowStockCount > 0 ? 'text-amber-400' : 'text-emerald-400' %> tabular-nums">
+            <%= persianDigits(metrics.lowStockCount) %> پیشنهاد محلی
+        </p>
+    </div>
+</div>
+
+<!-- Infrastructure & Status Breakdown -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-7 admin-card p-6 space-y-4">
+        <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-white">توزیع وضعیت سفارش‌ها</h2>
+            <a href="/admin/orders" class="text-xs text-cyan-300 hover:underline">مدیریت سفارش‌ها</a>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="rounded-lg bg-white/[0.03] p-3 border border-white/10">
+                <span class="block text-xs text-slate-400">در انتظار پرداخت</span>
+                <span class="block text-xl font-bold text-amber-300 mt-1 tabular-nums"><%= persianDigits(metrics.statusCounts.pending_payment) %></span>
+            </div>
+            <div class="rounded-lg bg-white/[0.03] p-3 border border-white/10">
+                <span class="block text-xs text-slate-400">در حال پردازش</span>
+                <span class="block text-xl font-bold text-cyan-300 mt-1 tabular-nums"><%= persianDigits(metrics.statusCounts.processing) %></span>
+            </div>
+            <div class="rounded-lg bg-white/[0.03] p-3 border border-white/10">
+                <span class="block text-xs text-slate-400">تکمیل‌شده</span>
+                <span class="block text-xl font-bold text-emerald-400 mt-1 tabular-nums"><%= persianDigits(metrics.statusCounts.fulfilled) %></span>
+            </div>
+            <div class="rounded-lg bg-white/[0.03] p-3 border border-white/10">
+                <span class="block text-xs text-slate-400">لغوشده</span>
+                <span class="block text-xl font-bold text-rose-400 mt-1 tabular-nums"><%= persianDigits(metrics.statusCounts.cancelled) %></span>
+            </div>
+        </div>
+
+        <h3 class="text-sm font-bold text-white pt-3 border-t border-white/10">پرفروش‌ترین محصولات</h3>
+        <div class="space-y-2 text-sm">
+            <% metrics.bestSellers.forEach(function(prod) { %>
+            <div class="flex items-center justify-between py-1.5 border-b border-white/5 last:border-0">
+                <span class="text-slate-200"><%= prod.name %></span>
+                <span class="font-mono-code text-xs text-cyan-300 tabular-nums"><%= prod.sales_count || 0 %> فروش</span>
+            </div>
+            <% }) %>
+        </div>
+    </div>
+
+    <div class="lg:col-span-5 admin-card p-6 space-y-4">
+        <h2 class="text-base font-bold text-white">وضعیت زیرساخت پایگاه‌داده و درگاه‌ها</h2>
+        <div class="space-y-3 text-xs">
+            <div class="p-3 rounded-lg bg-white/[0.03] border border-white/10 space-y-1">
+                <div class="flex justify-between">
+                    <span class="font-bold text-white">Firebase Firestore &amp; Auth</span>
+                    <span class="text-emerald-400 font-mono-code"><%= firestoreConfigured ? 'PROVISIONED' : 'NOT CONFIGURED' %></span>
+                </div>
+                <p class="text-slate-400">قوانین امنیتی Firestore مستقر شده و آماده همگام‌سازی کاتالوگ و سفارش‌های احراز هویت‌شده است.</p>
+            </div>
+            <div class="p-3 rounded-lg bg-white/[0.03] border border-white/10 space-y-1">
+                <div class="flex justify-between">
+                    <span class="font-bold text-white">Cloud SQL PostgreSQL</span>
+                    <span class="text-amber-300 font-mono-code"><%= postgresStatus.configured ? 'CONFIGURED' : 'QUOTA BLOCKED' %></span>
+                </div>
+                <p class="text-slate-400 leading-relaxed"><%= postgresStatus.note %></p>
+            </div>
+            <div class="p-3 rounded-lg bg-white/[0.03] border border-white/10 space-y-1">
+                <div class="flex justify-between">
+                    <span class="font-bold text-white">درگاه پرداخت و تأمین‌کنندگان</span>
+                    <span class="text-cyan-300 font-mono-code">SANDBOX MODE</span>
+                </div>
+                <p class="text-slate-400">درگاه زرین‌پال/آیدی‌پی و آداپتورهای TUNVN/Birgen در حالت آزمایشی اجرا می‌شوند.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Orders Table -->
+<div class="admin-table-wrap">
+    <div class="p-4 border-b border-white/10 flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">آخرین سفارش‌های ثبت‌شده</h2>
+        <a href="/admin/orders" class="text-xs text-cyan-300 hover:underline">مشاهده همه</a>
+    </div>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>شماره سفارش</th>
+                <th>مشتری</th>
+                <th>وضعیت سفارش</th>
+                <th>پرداخت</th>
+                <th>مبلغ کل</th>
+                <th>عملیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% metrics.recentOrders.forEach(function(ord) { %>
+            <tr>
+                <td class="font-mono-code text-white font-semibold"><%= ord.order_number %></td>
+                <td class="text-slate-300"><%= ord.customer_name %> <span class="text-xs text-slate-500 font-mono-code">(<%= ord.customer_email %>)</span></td>
+                <td class="font-mono-code text-xs text-cyan-300"><%= ord.status %></td>
+                <td class="font-mono-code text-xs text-slate-300"><%= ord.payment_status %></td>
+                <td class="tabular-nums font-bold text-white"><%= formatToman(ord.total_toman) %> تومان</td>
+                <td><a href="/admin/orders/<%= ord.id %>" class="text-xs text-violet-300 hover:underline">بررسی و تحویل</a></td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+
+<%- include('partials/footer') %>

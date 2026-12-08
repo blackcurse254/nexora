@@ -1,0 +1,188 @@
+<%
+const defaultVariant = product.variants[0];
+const galleryList = (product.gallery && product.gallery.length) ? product.gallery : [product.image || '/images/product_ai_subscription_1796766967755.jpg'];
+const productJsonLd = [
+    {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.name,
+        description: product.short_description || product.description,
+        image: baseUrl + (product.image || '/images/product_ai_subscription_1796766967755.jpg'),
+        sku: defaultVariant ? defaultVariant.sku : String(product.id),
+        brand: { '@type': 'Brand', name: 'NEXORA' },
+        offers: {
+            '@type': 'Offer',
+            priceCurrency: 'IRR',
+            price: defaultVariant ? Number(defaultVariant.retail_price) * 10 : 0,
+            availability: product.in_stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            url: baseUrl + '/products/' + product.slug
+        }
+    },
+    {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'خانه', item: baseUrl + '/' },
+            { '@type': 'ListItem', position: 2, name: product.category ? product.category.name : 'کاتالوگ', item: baseUrl + '/catalog' },
+            { '@type': 'ListItem', position: 3, name: product.name, item: baseUrl + '/products/' + product.slug }
+        ]
+    }
+];
+%>
+<%- include('partials/head', { jsonLd: productJsonLd }) %>
+<%- include('partials/nav') %>
+
+<main class="nx-container py-10 space-y-14">
+    <!-- Breadcrumbs -->
+    <nav class="text-xs text-slate-400 flex flex-wrap items-center gap-2">
+        <a href="/" class="hover:text-white"><%= t.navHome %></a>
+        <span>/</span>
+        <a href="/catalog" class="hover:text-white"><%= t.navCatalog %></a>
+        <% if (parentCat) { %>
+            <span>/</span>
+            <a href="/catalog?category=<%= encodeURIComponent(parentCat.slug) %>" class="hover:text-white"><%= pick(parentCat, 'name') %></a>
+        <% } %>
+        <% if (product.category) { %>
+            <span>/</span>
+            <a href="/catalog?category=<%= encodeURIComponent(product.category.slug) %>" class="hover:text-white"><%= pick(product.category, 'name') %></a>
+        <% } %>
+        <span>/</span>
+        <span class="text-cyan-300"><%= pick(product, 'name') %></span>
+    </nav>
+
+    <!-- Product Showcase -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <!-- Gallery -->
+        <div class="lg:col-span-5 space-y-4">
+            <div class="nx-card overflow-hidden aspect-[4/3] bg-[#0b0e1c]">
+                <img data-gallery-main src="<%= galleryList[0] %>" alt="<%= pick(product, 'name') %>" class="w-full h-full object-cover">
+            </div>
+            <% if (galleryList.length > 1) { %>
+            <div class="grid grid-cols-4 gap-3">
+                <% galleryList.forEach(function(imgSrc) { %>
+                <button type="button" data-gallery-thumb data-src="<%= imgSrc %>" class="nx-card overflow-hidden aspect-[4/3] hover:border-cyan-400 cursor-pointer">
+                    <img src="<%= imgSrc %>" alt="<%= pick(product, 'name') %>" class="w-full h-full object-cover">
+                </button>
+                <% }) %>
+            </div>
+            <% } %>
+        </div>
+
+        <!-- Product Configuration & Purchase Box -->
+        <div class="lg:col-span-7 nx-panel p-6 sm:p-8 space-y-6">
+            <div class="space-y-2">
+                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                    <span><%= product.category ? pick(product.category, 'name') : '' %></span>
+                    <span>·</span>
+                    <span data-pdp-sku class="font-mono-code text-slate-300"><%= defaultVariant ? defaultVariant.sku : '' %></span>
+                    <span>·</span>
+                    <span data-pdp-delivery class="nx-status-info">
+                        <%= defaultVariant && defaultVariant.delivery_mode === 'instant' ? t.instantDelivery : t.manualDelivery %>
+                    </span>
+                </div>
+
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                    <%= pick(product, 'name') %>
+                </h1>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    <%= pick(product, 'short_description') %>
+                </p>
+            </div>
+
+            <!-- Variant Selection -->
+            <div class="space-y-2.5">
+                <p class="text-xs font-bold text-slate-300">
+                    <%= lang === 'en' ? 'Choose Plan / Variant' : 'انتخاب پلن یا نسخه محصول' %>
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <% product.variants.forEach(function(v, idx) {
+                        const vCompare = v.compare_at_price && Number(v.compare_at_price) > Number(v.retail_price) ? formatToman(v.compare_at_price) + ' ' + t.toman : '';
+                        const dLabel = v.delivery_mode === 'instant' ? t.instantDelivery : t.manualDelivery;
+                        const sLabel = v.in_stock ? (t.inStock + ' (' + persianDigits(v.stock_count) + ')') : t.outOfStock;
+                    %>
+                    <label class="nx-card p-3.5 cursor-pointer flex items-start gap-3 hover:border-violet-400/60">
+                        <input type="radio"
+                               name="selected_variant_radio"
+                               value="<%= v.id %>"
+                               <%= idx === 0 ? 'checked' : '' %>
+                               data-variant-option
+                               data-price-formatted="<%= formatToman(v.retail_price) %>"
+                               data-compare-formatted="<%= vCompare %>"
+                               data-sku="<%= v.sku %>"
+                               data-delivery-label="<%= dLabel %>"
+                               data-stock-label="<%= sLabel %>"
+                               data-in-stock="<%= v.in_stock ? 'true' : 'false' %>"
+                               class="mt-1 accent-violet-500">
+                        <div class="flex-1 min-w-0">
+                            <span class="block text-sm font-bold text-white"><%= pick(v, 'name') %></span>
+                            <span class="block text-xs text-slate-400 mt-0.5 tabular-nums">
+                                <%= formatToman(v.retail_price) %> <%= t.toman %> · <%= dLabel %>
+                            </span>
+                        </div>
+                    </label>
+                    <% }) %>
+                </div>
+            </div>
+
+            <!-- Dynamic Price + Add to Cart -->
+            <div class="pt-4 border-t border-white/10 space-y-4">
+                <div class="flex flex-wrap items-baseline justify-between gap-4">
+                    <div>
+                        <span data-pdp-compare class="block text-xs text-slate-500 line-through tabular-nums" style="<%= defaultVariant && defaultVariant.compare_at_price ? '' : 'display:none' %>">
+                            <%= defaultVariant && defaultVariant.compare_at_price ? formatToman(defaultVariant.compare_at_price) + ' ' + t.toman : '' %>
+                        </span>
+                        <div class="flex items-baseline gap-2">
+                            <span data-pdp-price class="text-3xl font-extrabold text-white tabular-nums">
+                                <%= defaultVariant ? formatToman(defaultVariant.retail_price) : '—' %>
+                            </span>
+                            <span class="text-sm text-slate-400"><%= t.toman %></span>
+                        </div>
+                    </div>
+                    <span data-pdp-stock class="text-xs font-semibold <%= defaultVariant && defaultVariant.in_stock ? 'nx-status-ok' : 'nx-status-err' %>">
+                        <%= defaultVariant && defaultVariant.in_stock ? (t.inStock + ' (' + persianDigits(defaultVariant.stock_count) + ')') : t.outOfStock %>
+                    </span>
+                </div>
+
+                <form method="POST" action="/cart/add" class="flex flex-col sm:flex-row gap-3">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="variant_id" data-pdp-variant-input value="<%= defaultVariant ? defaultVariant.id : '' %>">
+                    <div class="w-full sm:w-28">
+                        <input type="number" name="quantity" min="1" max="10" value="1" class="nx-input text-center tabular-nums" dir="ltr">
+                    </div>
+                    <button type="submit" data-pdp-add-btn class="nx-btn nx-btn-primary flex-1" <%= (!defaultVariant || !defaultVariant.in_stock) ? 'disabled' : '' %>>
+                        <%= t.addToCart %>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Description & Specs -->
+            <div class="pt-4 border-t border-white/10 space-y-3 text-sm text-slate-300 leading-relaxed">
+                <h2 class="font-bold text-white"><%= lang === 'en' ? 'Technical Details & Guarantees' : 'توضیحات تخصصی و تضمین سرویس' %></h2>
+                <p><%= pick(product, 'description') %></p>
+                <% if (product.specs && product.specs.length) { %>
+                <ul class="space-y-1.5 text-xs text-slate-400 pt-1">
+                    <% product.specs.forEach(function(sp) { %>
+                        <li>• <%= sp %></li>
+                    <% }) %>
+                </ul>
+                <% } %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Related Products -->
+    <% if (relatedProducts && relatedProducts.length) { %>
+    <section class="pt-10 border-t border-white/10">
+        <h2 class="text-xl font-extrabold text-white mb-6">
+            <%= lang === 'en' ? 'Related Digital Products' : 'محصولات مرتبط' %>
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <% relatedProducts.forEach(function(rel) { %>
+                <%- include('partials/product-card', { product: rel }) %>
+            <% }) %>
+        </div>
+    </section>
+    <% } %>
+</main>
+
+<%- include('partials/footer') %>

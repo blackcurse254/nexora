@@ -1,0 +1,90 @@
+<%- include('../partials/header') %>
+
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+        <p class="text-xs font-mono-code text-cyan-300"><%= order.order_number %></p>
+        <h1 class="text-2xl font-extrabold text-white">مدیریت سفارش و تحویل دیجیتال</h1>
+    </div>
+    <a href="/admin/orders" class="px-4 py-2 rounded-lg border border-white/15 text-xs text-slate-300 hover:bg-white/5">بازگشت به سفارش‌ها</a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="admin-card p-5 space-y-2 text-sm">
+        <h2 class="font-bold text-white mb-2">مشخصات خریدار</h2>
+        <p class="text-slate-300">نام: <strong class="text-white"><%= order.customer_name %></strong></p>
+        <p class="text-slate-300">ایمیل: <span class="font-mono-code text-cyan-300"><%= order.customer_email %></span></p>
+        <p class="text-slate-300">اکانت مقصد: <span class="font-mono-code text-white"><%= order.target_account %></span></p>
+        <p class="text-slate-300">مبلغ کل: <strong class="text-white tabular-nums"><%= formatToman(order.total_toman) %> تومان</strong></p>
+    </div>
+
+    <form method="POST" action="/admin/orders/<%= order.id %>/status" class="admin-card p-5 space-y-3">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <h2 class="font-bold text-white text-sm">تغییر وضعیت سفارش</h2>
+        <select name="status" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm">
+            <% ['pending_payment', 'paid', 'processing', 'fulfilled', 'cancelled', 'refunded'].forEach(function(st) { %>
+                <option value="<%= st %>" <%= order.status === st ? 'selected' : '' %>><%= st %></option>
+            <% }) %>
+        </select>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold cursor-pointer">
+            به‌روزرسانی وضعیت (با مدیریت موجودی)
+        </button>
+    </form>
+
+    <div class="admin-card p-5 space-y-2 text-sm">
+        <h2 class="font-bold text-white mb-2">اطلاعات درگاه پرداخت</h2>
+        <% if (order.payment) { %>
+            <p class="text-slate-300">درگاه: <span class="font-mono-code text-white"><%= order.payment.gateway %></span></p>
+            <p class="text-slate-300">وضعیت: <span class="font-mono-code text-cyan-300"><%= order.payment.status %></span></p>
+            <p class="text-slate-300">مرجع: <span class="font-mono-code text-xs"><%= order.payment.authority %></span></p>
+            <p class="text-slate-300">کد پیگیری: <span class="font-mono-code text-xs"><%= order.payment.ref_id || '—' %></span></p>
+        <% } else { %>
+            <p class="text-slate-400 text-xs">رکورد پرداخت ثبت نشده است.</p>
+        <% } %>
+    </div>
+</div>
+
+<div class="space-y-4">
+    <h2 class="text-lg font-bold text-white">اقلام و تحویل رمزنگاری‌شده (AES-256)</h2>
+    <% order.items.forEach(function(item) { %>
+    <div class="admin-card p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+            <div>
+                <h3 class="font-bold text-white"><%= item.product_name_snapshot %> — <%= item.variant_name_snapshot %></h3>
+                <p class="text-xs text-slate-400 font-mono-code mt-0.5">
+                    SKU: <%= item.sku_snapshot %> · Supplier: <%= item.supplier_code_snapshot %> · Wholesale: <%= item.unit_wholesale_cost_snapshot %> <%= item.wholesale_currency_snapshot %>
+                </p>
+            </div>
+            <span class="font-mono-code text-xs text-cyan-300"><%= item.fulfillment ? item.fulfillment.status : '—' %></span>
+        </div>
+
+        <% if (item.fulfillment) { %>
+        <form method="POST" action="/admin/fulfillments/<%= item.fulfillment.id %>/deliver" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">کلید لایسنس / کد شارژ</label>
+                <input type="text" name="license_key" value="<%= item.fulfillment.payload?.license_key || '' %>" class="w-full px-3 py-2 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm font-mono-code" dir="ltr">
+            </div>
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">اکانت / ایمیل فعال‌سازی</label>
+                <input type="text" name="account_email" value="<%= item.fulfillment.payload?.account_email || '' %>" class="w-full px-3 py-2 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm font-mono-code" dir="ltr">
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-xs text-slate-400 mb-1">متن فایل کانفیگ (اختیاری)</label>
+                <textarea name="config_text" rows="3" class="w-full px-3 py-2 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-xs font-mono-code" dir="ltr"><%= item.fulfillment.payload?.config_text || '' %></textarea>
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-xs text-slate-400 mb-1">توضیحات راهنمای مشتری</label>
+                <input type="text" name="instructions" value="<%= item.fulfillment.payload?.instructions || '' %>" class="w-full px-3 py-2 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm">
+            </div>
+            <div class="md:col-span-2">
+                <button type="submit" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+                    ذخیره رمزنگاری‌شده و علامت‌گذاری به‌عنوان تحویل‌شده
+                </button>
+            </div>
+        </form>
+        <% } %>
+    </div>
+    <% }) %>
+</div>
+
+<%- include('../partials/footer') %>

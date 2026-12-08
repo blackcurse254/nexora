@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>" dir="<%= dir %>">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= typeof pageTitle !== 'undefined' ? pageTitle : 'نکسورا | NEXORA' %></title>
+    <meta name="description" content="<%= typeof pageDescription !== 'undefined' ? pageDescription : 'فروشگاه تخصصی ابزارهای هوش مصنوعی، اشتراک‌های دیجیتال، VPN و گیفت‌کارت در ایران.' %>">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<%= typeof pageTitle !== 'undefined' ? pageTitle : 'نکسورا | NEXORA' %>">
+    <meta property="og:description" content="<%= typeof pageDescription !== 'undefined' ? pageDescription : 'فروشگاه تخصصی محصولات دیجیتال با تحویل امن.' %>">
+    <meta property="og:url" content="<%= baseUrl + currentPath %>">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<%= typeof pageTitle !== 'undefined' ? pageTitle : 'نکسورا | NEXORA' %>">
+    <meta name="twitter:description" content="<%= typeof pageDescription !== 'undefined' ? pageDescription : 'فروشگاه تخصصی محصولات دیجیتال با تحویل امن.' %>">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/store.css">
+    <% if (typeof jsonLd !== 'undefined' && jsonLd) { %>
+    <script type="application/ld+json"><%- JSON.stringify(jsonLd) %></script>
+    <% } %>
+</head>
+<body class="nexora-body">

@@ -1,0 +1,151 @@
+<%
+const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'خانه', item: baseUrl + '/' },
+        { '@type': 'ListItem', position: 2, name: activeCategory ? activeCategory.name : 'فروشگاه', item: baseUrl + '/catalog' },
+    ],
+};
+%>
+<%- include('partials/head', { jsonLd: breadcrumbJsonLd }) %>
+<%- include('partials/nav') %>
+
+<main class="nx-container py-10">
+    <!-- Breadcrumb + Header -->
+    <div class="mb-8 space-y-2">
+        <nav class="text-xs text-slate-400 flex items-center gap-2">
+            <a href="/" class="hover:text-white"><%= t.navHome %></a>
+            <span>/</span>
+            <a href="/catalog" class="hover:text-white"><%= t.navCatalog %></a>
+            <% if (activeCategory) { %>
+                <span>/</span>
+                <span class="text-cyan-300"><%= pick(activeCategory, 'name') %></span>
+            <% } %>
+        </nav>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
+                    <%= activeCategory ? pick(activeCategory, 'name') : (lang === 'en' ? 'Digital Catalog' : 'کاتالوگ محصولات دیجیتال') %>
+                </h1>
+                <% if (activeCategory) { %>
+                    <p class="text-sm text-slate-400 mt-1"><%= pick(activeCategory, 'description') %></p>
+                <% } %>
+            </div>
+            <p class="text-xs text-slate-400 tabular-nums">
+                <%= persianDigits(total) %> <%= lang === 'en' ? 'products found' : 'محصول یافت شد' %>
+            </p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Filters Sidebar -->
+        <aside class="lg:col-span-3 nx-panel p-5 space-y-5">
+            <form action="/catalog" method="GET" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                        <%= lang === 'en' ? 'Search' : 'جستجو' %>
+                    </label>
+                    <input type="search" name="q" value="<%= filters.q %>" class="nx-input" placeholder="<%= t.searchPlaceholder %>">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                        <%= lang === 'en' ? 'Category' : 'دسته‌بندی' %>
+                    </label>
+                    <select name="category" class="nx-select">
+                        <option value=""><%= lang === 'en' ? 'All Categories' : 'همه دسته‌ها' %></option>
+                        <% categories.forEach(function(cat) { %>
+                            <option value="<%= cat.slug %>" <%= filters.category === cat.slug ? 'selected' : '' %>>
+                                <%= pick(cat, 'name') %>
+                            </option>
+                            <% (cat.children || []).forEach(function(child) { %>
+                                <option value="<%= child.slug %>" <%= filters.category === child.slug ? 'selected' : '' %>>
+                                    — <%= pick(child, 'name') %>
+                                </option>
+                            <% }) %>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1"><%= lang === 'en' ? 'Min (IRT)' : 'حداقل (تومان)' %></label>
+                        <input type="number" name="min_price" value="<%= filters.min_price %>" class="nx-input text-xs" placeholder="0" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1"><%= lang === 'en' ? 'Max (IRT)' : 'حداکثر (تومان)' %></label>
+                        <input type="number" name="max_price" value="<%= filters.max_price %>" class="nx-input text-xs" placeholder="3000000" dir="ltr">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                        <%= lang === 'en' ? 'Sort By' : 'مرتب‌سازی' %>
+                    </label>
+                    <select name="sort" class="nx-select">
+                        <option value="featured" <%= filters.sort === 'featured' ? 'selected' : '' %>><%= lang === 'en' ? 'Featured' : 'پیشنهاد نکسورا' %></option>
+                        <option value="bestselling" <%= filters.sort === 'bestselling' ? 'selected' : '' %>><%= lang === 'en' ? 'Best Selling' : 'پرفروش‌ترین' %></option>
+                        <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>><%= lang === 'en' ? 'Newest' : 'جدیدترین' %></option>
+                        <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>><%= lang === 'en' ? 'Price: Low to High' : 'ارزان‌ترین' %></option>
+                        <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>><%= lang === 'en' ? 'Price: High to Low' : 'گران‌ترین' %></option>
+                    </select>
+                </div>
+
+                <div class="space-y-2 pt-1 text-xs text-slate-300">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="in_stock" value="1" <%= filters.in_stock ? 'checked' : '' %> class="accent-violet-500">
+                        <span><%= lang === 'en' ? 'In stock only' : 'فقط کالاهای موجود' %></span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="instant" value="1" <%= filters.instant ? 'checked' : '' %> class="accent-violet-500">
+                        <span><%= lang === 'en' ? 'Instant delivery only' : 'فقط تحویل آنی' %></span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="discount" value="1" <%= filters.discount ? 'checked' : '' %> class="accent-violet-500">
+                        <span><%= lang === 'en' ? 'Discounted offers' : 'فقط دارای تخفیف واقعی' %></span>
+                    </label>
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="nx-btn nx-btn-primary flex-1 text-xs">
+                        <%= lang === 'en' ? 'Apply Filters' : 'اعمال فیلتر' %>
+                    </button>
+                    <a href="/catalog" class="nx-btn nx-btn-secondary text-xs">
+                        <%= lang === 'en' ? 'Reset' : 'پاک کردن' %>
+                    </a>
+                </div>
+            </form>
+        </aside>
+
+        <!-- Product Grid -->
+        <section class="lg:col-span-9 space-y-8">
+            <% if (!items.length) { %>
+                <div class="nx-panel p-12 text-center space-y-3">
+                    <p class="text-lg font-bold text-white"><%= lang === 'en' ? 'No products match your filters' : 'محصولی با این مشخصات یافت نشد' %></p>
+                    <p class="text-sm text-slate-400"><%= lang === 'en' ? 'Try clearing filters or browsing another category.' : 'فیلترها را تغییر دهید یا همه محصولات را مشاهده کنید.' %></p>
+                    <a href="/catalog" class="nx-btn nx-btn-secondary inline-flex mt-2"><%= lang === 'en' ? 'View All Products' : 'مشاهده همه محصولات' %></a>
+                </div>
+            <% } else { %>
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <% items.forEach(function(product) { %>
+                        <%- include('partials/product-card', { product }) %>
+                    <% }) %>
+                </div>
+
+                <% if (totalPages > 1) { %>
+                <nav class="flex items-center justify-center gap-2 pt-4" aria-label="Pagination">
+                    <% for (let p = 1; p <= totalPages; p++) { %>
+                        <a href="/catalog?page=<%= p %>&q=<%= encodeURIComponent(filters.q) %>&category=<%= encodeURIComponent(filters.category) %>&sort=<%= encodeURIComponent(filters.sort) %><%= filters.in_stock ? '&in_stock=1' : '' %><%= filters.instant ? '&instant=1' : '' %><%= filters.discount ? '&discount=1' : '' %>"
+                           class="nx-btn <%= p === currentPage ? 'nx-btn-primary' : 'nx-btn-secondary' %> text-xs tabular-nums">
+                            <%= persianDigits(p) %>
+                        </a>
+                    <% } %>
+                </nav>
+                <% } %>
+            <% } %>
+        </section>
+    </div>
+</main>
+
+<%- include('partials/footer') %>

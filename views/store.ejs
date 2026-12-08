@@ -1,0 +1,391 @@
+<%
+const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+        {
+            '@type': 'Question',
+            name: 'تحویل محصولات دیجیتال در نکسورا چگونه انجام می‌شود؟',
+            acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'کدهای دیجیتال، گیفت‌کارت‌ها و کانفیگ‌های وایرگارد بلافاصله پس از تأیید پرداخت به‌صورت رمزنگاری‌شده در صفحه سفارش نمایش داده می‌شوند. اشتراک‌های نیازمند فعال‌سازی روی ایمیل شخصی توسط تیم عملیات در کوتاه‌ترین زمان پردازش می‌شوند.'
+            }
+        },
+        {
+            '@type': 'Question',
+            name: 'آیا پرداخت‌ها در حال حاضر در حالت آزمایشی هستند؟',
+            acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'در نسخه توسعه نکسورا درگاه‌های زرین‌پال و آیدی‌پی با جریان کامل شبیه‌سازی پرداخت و امضای وب‌هوک آماده تست هستند تا پیش از اتصال مرچنت زنده، تمام مراحل خرید و تحویل را بررسی کنید.'
+            }
+        },
+        {
+            '@type': 'Question',
+            name: 'در صورت لغو سفارش، تکلیف موجودی کالا چه می‌شود؟',
+            acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'موجودی انبار محلی هنگام ثبت سفارش به‌صورت تراکنشی رزرو می‌شود و در صورت لغو سفارش، بلافاصله به موجودی قابل فروش بازمی‌گردد.'
+            }
+        }
+    ]
+};
+%>
+<%- include('partials/head', { jsonLd: faqJsonLd }) %>
+<%- include('partials/nav') %>
+
+<main>
+    <!-- Hero Section -->
+    <section class="nx-container pt-10 pb-16 lg:pt-16 lg:pb-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-6 space-y-6">
+                <p class="text-xs font-mono-code uppercase tracking-widest text-cyan-300">
+                    <%= lang === 'en' ? 'NEXORA DIGITAL COMMERCE · IRAN TOMAN (IRT)' : 'زیرساخت تجارت دیجیتال نکسورا · قیمت‌گذاری شفاف به تومان' %>
+                </p>
+
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-white leading-[1.2] tracking-tight">
+                    <% if (lang === 'en') { %>
+                        Enterprise Digital Access, Engineered for Speed &amp; Trust.
+                    <% } else { %>
+                        دسترسی مطمئن به ابزارهای هوش مصنوعی، اشتراک‌ها و سرویس‌های دیجیتال جهانی
+                    <% } %>
+                </h1>
+
+                <p class="text-base text-slate-300 leading-relaxed max-w-xl">
+                    <% if (lang === 'en') { %>
+                        Official AI subscriptions, encrypted WireGuard tunnels, developer copilots, and authentic gift cards backed by multi-supplier inventory control and vault-encrypted fulfillment.
+                    <% } else { %>
+                        از اشتراک‌های تخصصی هوش مصنوعی و محیط‌های برنامه‌نویسی تا گیفت‌کارت‌ها و تونل‌های امن شبکه؛ با انتخاب هوشمند تأمین‌کننده، رزرو دقیق موجودی و تحویل رمزنگاری‌شده در پنل سفارش.
+                    <% } %>
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="/catalog" class="nx-btn nx-btn-primary">
+                        <%= lang === 'en' ? 'Explore Catalog' : 'مشاهده همه محصولات' %>
+                    </a>
+                    <a href="/catalog?instant=1" class="nx-btn nx-btn-secondary">
+                        <%= lang === 'en' ? 'Instant Delivery Vault' : 'محصولات تحویل آنی' %>
+                    </a>
+                </div>
+
+                <!-- Inline Search Bar -->
+                <form action="/catalog" method="GET" class="pt-2 flex flex-col sm:flex-row gap-2 max-w-xl">
+                    <input type="search" name="q" class="nx-input flex-1" placeholder="<%= t.searchPlaceholder %>">
+                    <button type="submit" class="nx-btn nx-btn-secondary">
+                        <%= lang === 'en' ? 'Search' : 'جستجو' %>
+                    </button>
+                </form>
+
+                <div class="pt-2 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-400">
+                    <span><%= lang === 'en' ? 'AES-256-GCM Delivery Vault' : 'تحویل رمزنگاری‌شده AES-256' %></span>
+                    <span>·</span>
+                    <span><%= lang === 'en' ? 'Multi-Supplier Routing (TUNVN / Birgen)' : 'تأمین چندلایه TUNVN و Birgen' %></span>
+                    <span>·</span>
+                    <span><%= lang === 'en' ? 'Live Reservation Ledger' : 'رزرو آنی و جلوگیری از فروش مازاد' %></span>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6">
+                <div class="nx-hero-visual-frame aspect-[16/10] bg-[#0b0e1c]">
+                    <img src="/images/nexora_hero_visual_1796766968254.jpg" alt="NEXORA Digital Commerce Showcase" class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Categories (Strict 16:9 covers for Main Categories + Text-only subcategories) -->
+    <section id="categories" class="nx-container py-12 border-t border-white/10">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+                <h2 class="text-2xl font-extrabold text-white">
+                    <%= lang === 'en' ? 'Curated Digital Categories' : 'دسته‌بندی‌های تخصصی نکسورا' %>
+                </h2>
+                <p class="text-sm text-slate-400 mt-1">
+                    <%= lang === 'en' ? 'Six core verticals tailored for creators, engineers, and gamers.' : 'شش حوزه اصلی محصولات دیجیتال با دسترسی مستقیم به زیردسته‌ها' %>
+                </p>
+            </div>
+            <a href="/catalog" class="text-sm text-cyan-300 hover:text-cyan-200 font-semibold">
+                <%= lang === 'en' ? 'Full Catalog →' : 'مشاهده کاتالوگ کامل ←' %>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <% categories.forEach(function(cat) { %>
+            <article class="nx-card nx-card-interactive p-4 flex flex-col justify-between gap-4">
+                <div>
+                    <a href="/catalog?category=<%= encodeURIComponent(cat.slug) %>" class="block nx-cat-cover">
+                        <% if (cat.image_path) { %>
+                            <img src="<%= storageUrl(cat.image_path) %>" alt="<%= pick(cat, 'name') %>" loading="lazy">
+                        <% } %>
+                    </a>
+                    <div class="pt-4 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-base font-bold text-white">
+                                <a href="/catalog?category=<%= encodeURIComponent(cat.slug) %>" class="hover:text-cyan-300 transition">
+                                    <%= pick(cat, 'name') %>
+                                </a>
+                            </h3>
+                            <span class="text-xs text-slate-400 tabular-nums">
+                                <%= persianDigits(cat.products_count) %> <%= lang === 'en' ? 'items' : 'محصول' %>
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed line-clamp-2">
+                            <%= pick(cat, 'description') %>
+                        </p>
+                    </div>
+                </div>
+
+                <% if (cat.children && cat.children.length) { %>
+                <!-- Text-only subcategories (Zero cover images for subcategories) -->
+                <div class="pt-3 border-t border-white/10 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                    <% cat.children.forEach(function(child, idx) { %>
+                        <a href="/catalog?category=<%= encodeURIComponent(child.slug) %>" class="text-cyan-300 hover:text-white transition">
+                            <%= pick(child, 'name') %>
+                        </a>
+                        <% if (idx < cat.children.length - 1) { %><span class="text-slate-600">/</span><% } %>
+                    <% }) %>
+                </div>
+                <% } %>
+            </article>
+            <% }) %>
+        </div>
+    </section>
+
+    <!-- Featured Collections -->
+    <section class="nx-container py-12 border-t border-white/10">
+        <div class="flex items-end justify-between gap-4 mb-8">
+            <div>
+                <h2 class="text-2xl font-extrabold text-white">
+                    <%= lang === 'en' ? 'Featured Collections' : 'کلکسیون منتخب نکسورا' %>
+                </h2>
+                <p class="text-sm text-slate-400 mt-1">
+                    <%= lang === 'en' ? 'Flagship AI tools, secure tunnels, and gift vouchers.' : 'پراستفاده‌ترین سرویس‌های حرفه‌ای هوش مصنوعی، شبکه و اعتبار دیجیتال' %>
+                </p>
+            </div>
+            <a href="/catalog?sort=featured" class="text-sm text-cyan-300 hover:text-cyan-200 font-semibold">
+                <%= lang === 'en' ? 'All Featured →' : 'همه منتخب‌ها ←' %>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <% featuredProducts.forEach(function(product) { %>
+                <%- include('partials/product-card', { product }) %>
+            <% }) %>
+        </div>
+    </section>
+
+    <!-- Best Sellers & New Arrivals Split -->
+    <section class="nx-container py-12 border-t border-white/10 space-y-14">
+        <div>
+            <div class="flex items-end justify-between gap-4 mb-7">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-white">
+                        <%= lang === 'en' ? 'Best Sellers' : 'پرفروش‌ترین محصولات' %>
+                    </h2>
+                    <p class="text-sm text-slate-400 mt-1">
+                        <%= lang === 'en' ? 'Ranked by real completed order volume.' : 'بر اساس تعداد سفارش‌های تکمیل‌شده واقعی در سیستم' %>
+                    </p>
+                </div>
+                <a href="/catalog?sort=bestselling" class="text-sm text-cyan-300 font-semibold">
+                    <%= lang === 'en' ? 'View Ranking →' : 'مرتب‌سازی پرفروش‌ها ←' %>
+                </a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <% bestSellers.forEach(function(product) { %>
+                    <%- include('partials/product-card', { product }) %>
+                <% }) %>
+            </div>
+        </div>
+
+        <% if (newArrivals && newArrivals.length) { %>
+        <div>
+            <div class="flex items-end justify-between gap-4 mb-7">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-white">
+                        <%= lang === 'en' ? 'New Arrivals' : 'جدیدترین سرویس‌ها' %>
+                    </h2>
+                    <p class="text-sm text-slate-400 mt-1">
+                        <%= lang === 'en' ? 'Recently added developer and creative tools.' : 'تازه‌ترین اشتراک‌ها و لایسنس‌های اضافه‌شده به کاتالوگ' %>
+                    </p>
+                </div>
+                <a href="/catalog?sort=newest" class="text-sm text-cyan-300 font-semibold">
+                    <%= lang === 'en' ? 'See Newest →' : 'مشاهده جدیدترین‌ها ←' %>
+                </a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <% newArrivals.forEach(function(product) { %>
+                    <%- include('partials/product-card', { product }) %>
+                <% }) %>
+            </div>
+        </div>
+        <% } %>
+
+        <% if (specialOffers && specialOffers.length) { %>
+        <div>
+            <div class="flex items-end justify-between gap-4 mb-7">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-white">
+                        <%= lang === 'en' ? 'Active Price Reductions' : 'پیشنهادهای دارای تخفیف واقعی' %>
+                    </h2>
+                    <p class="text-sm text-slate-400 mt-1">
+                        <%= lang === 'en' ? 'Verified discounts compared against standard retail rates.' : 'محصولات دارای کاهش قیمت واقعی نسبت به تعرفه عادی' %>
+                    </p>
+                </div>
+                <a href="/catalog?discount=1" class="text-sm text-cyan-300 font-semibold">
+                    <%= lang === 'en' ? 'View Offers →' : 'همه تخفیف‌ها ←' %>
+                </a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <% specialOffers.forEach(function(product) { %>
+                    <%- include('partials/product-card', { product }) %>
+                <% }) %>
+            </div>
+        </div>
+        <% } %>
+    </section>
+
+    <!-- Why Choose NEXORA + How Purchasing & Delivery Work -->
+    <section id="how-it-works" class="nx-container py-14 border-t border-white/10 grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <div class="nx-panel p-7 space-y-6">
+            <div>
+                <h2 class="text-xl font-extrabold text-white">
+                    <%= lang === 'en' ? 'Why Engineering & Creative Teams Choose NEXORA' : 'چرا نکسورا را انتخاب کنید؟' %>
+                </h2>
+                <p class="text-sm text-slate-400 mt-1">
+                    <%= lang === 'en' ? 'Built with real ledger integrity and cryptographic delivery safeguards.' : 'طراحی‌شده بر پایه شفافیت موجودی، امنیت رمزنگاری‌شده و تحویل قابل پیگیری' %>
+                </p>
+            </div>
+            <div class="space-y-4 text-sm">
+                <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                    <h3 class="font-bold text-white"><%= lang === 'en' ? 'Zero Overselling Reservation' : 'رزرو دقیق و جلوگیری از فروش بدون موجودی' %></h3>
+                    <p class="text-slate-400 mt-1 text-xs leading-relaxed">
+                        <%= lang === 'en' ? 'Local inventory is reserved atomically at checkout and automatically released if an unpaid order is cancelled.' : 'موجودی کالاهای انبار دیجیتال در لحظه ثبت سفارش رزرو می‌شود و در صورت لغو سفارش بلافاصله آزاد می‌گردد.' %>
+                    </p>
+                </div>
+                <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                    <h3 class="font-bold text-white"><%= lang === 'en' ? 'Encrypted Digital Vault' : 'نگهداری رمزنگاری‌شده کدها و کانفیگ‌ها' %></h3>
+                    <p class="text-slate-400 mt-1 text-xs leading-relaxed">
+                        <%= lang === 'en' ? 'License keys, credentials, and WireGuard payloads are encrypted at rest with AES-256-GCM and decrypted only for the order owner.' : 'لایسنس‌ها، اطلاعات اکانت و فایل‌های پیکربندی با استاندارد AES-256-GCM ذخیره شده و فقط برای مالک سفارش رمزگشایی می‌شوند.' %>
+                    </p>
+                </div>
+                <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                    <h3 class="font-bold text-white"><%= lang === 'en' ? 'Coupon Ready · Transparent Toman Pricing' : 'کد تخفیف واقعی و قیمت شفاف به تومان' %></h3>
+                    <p class="text-slate-400 mt-1 text-xs leading-relaxed">
+                        <%= lang === 'en' ? 'Use code NEXORA10 (10% off orders over 300,000 IRT) or WELCOME50 (50,000 IRT off) directly inside the cart.' : 'می‌توانید کد تخفیف NEXORA10 (۱۰٪ تخفیف) یا WELCOME50 (۵۰ هزار تومان) را مستقیماً در سبد خرید اعمال کنید.' %>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="nx-panel p-7 space-y-6">
+            <div>
+                <h2 class="text-xl font-extrabold text-white">
+                    <%= lang === 'en' ? 'How Purchase & Delivery Work' : 'مراحل خرید و تحویل سفارش' %>
+                </h2>
+                <p class="text-sm text-slate-400 mt-1">
+                    <%= lang === 'en' ? 'Four transparent steps from variant selection to vault access.' : 'چهار گام ساده از انتخاب پلن تا دریافت اطلاعات فعال‌سازی' %>
+                </p>
+            </div>
+            <ol class="space-y-4 text-sm">
+                <li class="flex gap-4">
+                    <span class="font-mono-code text-cyan-300 font-bold">01</span>
+                    <div>
+                        <h3 class="font-bold text-white"><%= lang === 'en' ? 'Select Variant & Delivery Mode' : 'انتخاب گونه و نحوه تحویل' %></h3>
+                        <p class="text-xs text-slate-400 mt-1"><%= lang === 'en' ? 'Choose duration, region, or instant vs operator-assisted activation.' : 'مدت زمان اشتراک، ریجن یا پلن اختصاصی/اشتراکی مورد نظر را انتخاب کنید.' %></p>
+                    </div>
+                </li>
+                <li class="flex gap-4">
+                    <span class="font-mono-code text-cyan-300 font-bold">02</span>
+                    <div>
+                        <h3 class="font-bold text-white"><%= lang === 'en' ? 'Verify Cart & Apply Coupon' : 'بررسی سبد خرید و کد تخفیف' %></h3>
+                        <p class="text-xs text-slate-400 mt-1"><%= lang === 'en' ? 'Enter your target email or account ID cleanly at checkout.' : 'کد تخفیف را اعمال کرده و ایمیل یا شناسه اکانت مقصد را در تسویه وارد نمایید.' %></p>
+                    </div>
+                </li>
+                <li class="flex gap-4">
+                    <span class="font-mono-code text-cyan-300 font-bold">03</span>
+                    <div>
+                        <h3 class="font-bold text-white"><%= lang === 'en' ? 'Gateway Checkout (Sandbox Mode)' : 'پرداخت از درگاه (حالت آزمایشی توسعه)' %></h3>
+                        <p class="text-xs text-slate-400 mt-1"><%= lang === 'en' ? 'Complete payment through Zarinpal or IDPay sandbox verification with HMAC webhook support.' : 'پرداخت را از طریق شبیه‌ساز زرین‌پال یا آیدی‌پی با تأیید آنی و کلید یکتای جلوگیری از تکرار انجام دهید.' %></p>
+                    </div>
+                </li>
+                <li class="flex gap-4">
+                    <span class="font-mono-code text-cyan-300 font-bold">04</span>
+                    <div>
+                        <h3 class="font-bold text-white"><%= lang === 'en' ? 'Instant Vault or Tracked Fulfillment' : 'دریافت آنی یا پیگیری لحظه‌ای' %></h3>
+                        <p class="text-xs text-slate-400 mt-1"><%= lang === 'en' ? 'Instant items reveal encrypted codes immediately; manual upgrades update live in your dashboard.' : 'اقلام تحویل آنی همان لحظه نمایش داده می‌شوند و سفارش‌های دستی در داشبورد مشتری ثبت می‌گردند.' %></p>
+                    </div>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="nx-container py-12 border-t border-white/10">
+        <h2 class="text-2xl font-extrabold text-white mb-6">
+            <%= lang === 'en' ? 'Frequently Asked Questions' : 'پرسش‌های متداول' %>
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <details class="nx-faq-item" open>
+                <summary class="text-sm text-white">
+                    <span><%= lang === 'en' ? 'Which products are delivered instantaneously?' : 'کدام محصولات به‌صورت آنی تحویل داده می‌شوند؟' %></span>
+                    <span class="text-cyan-300">+</span>
+                </summary>
+                <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+                    <%= lang === 'en' ? 'All Gift Cards (Steam, Apple, PSN) and WireGuard VPN configs unlock in your order vault the moment payment is confirmed.' : 'تمام گیفت‌کارت‌های Steam، Apple، PlayStation، کانفیگ‌های WireGuard و اکانت‌های اشتراکی تحویل آنی بلافاصله پس از تأیید پرداخت در صفحه سفارش قابل مشاهده هستند.' %>
+                </p>
+            </details>
+
+            <details class="nx-faq-item">
+                <summary class="text-sm text-white">
+                    <span><%= lang === 'en' ? 'Are payment gateways currently live?' : 'آیا درگاه پرداخت در محیط فعلی واقعی است یا آزمایشی؟' %></span>
+                    <span class="text-cyan-300">+</span>
+                </summary>
+                <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+                    <%= lang === 'en' ? 'Zarinpal and IDPay gateways run in an explicit Sandbox Mode so you can verify checkout, payment success/failure, idempotency, and fulfillment without charging real cards.' : 'در محیط فعلی، درگاه‌های زرین‌پال و آیدی‌پی در حالت آزمایشی (Sandbox) با برچسب شفاف اجرا می‌شوند و هیچ وجه واقعی کسر نمی‌گردد.' %>
+                </p>
+            </details>
+
+            <details class="nx-faq-item">
+                <summary class="text-sm text-white">
+                    <span><%= lang === 'en' ? 'How do I track an order placed as a guest?' : 'چگونه سفارشی که بدون ورود ثبت کرده‌ام را پیگیری کنم؟' %></span>
+                    <span class="text-cyan-300">+</span>
+                </summary>
+                <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+                    <%= lang === 'en' ? 'Visit Track Order and enter your NX-2026 order number alongside the checkout email address.' : 'در بخش «پیگیری سفارش» شماره سفارش (مانند NX-2026-1001) و ایمیل ثبت‌شده هنگام خرید را وارد کنید تا جزئیات و تحویل دیجیتال نمایش داده شود.' %>
+                </p>
+            </details>
+
+            <details class="nx-faq-item">
+                <summary class="text-sm text-white">
+                    <span><%= lang === 'en' ? 'Do you expose supplier costs or credentials?' : 'آیا اطلاعات تأمین‌کنندگان برای مشتریان محرمانه است؟' %></span>
+                    <span class="text-cyan-300">+</span>
+                </summary>
+                <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+                    <%= lang === 'en' ? 'Wholesale supplier rates and API credentials remain strictly isolated inside encrypted server-side admin operations.' : 'بله، هزینه عمده تأمین‌کنندگان و کلیدهای API کاملاً رمزنگاری‌شده هستند و هرگز در بخش‌های عمومی فروشگاه نمایش داده نمی‌شوند.' %>
+                </p>
+            </details>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section id="newsletter" class="nx-container py-12">
+        <div class="nx-panel p-8 md:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 border-violet-500/30">
+            <div class="space-y-2 max-w-xl">
+                <h2 class="text-xl font-extrabold text-white">
+                    <%= lang === 'en' ? 'Receive Restock & Pricing Updates' : 'اطلاع‌رسانی شارژ موجودی و کدهای تخفیف' %>
+                </h2>
+                <p class="text-sm text-slate-400">
+                    <%= lang === 'en' ? 'Monthly updates on AI tool releases, Toman pricing adjustments, and promo drops.' : 'با عضویت در خبرنامه، از شارژ گیفت‌کارت‌ها، تغییرات تعرفه تومانی و کدهای تخفیف مطلع شوید.' %>
+                </p>
+            </div>
+            <form action="/newsletter" method="POST" class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto lg:min-w-[420px]">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="email" name="email" required class="nx-input flex-1" placeholder="you@example.com" dir="ltr">
+                <button type="submit" class="nx-btn nx-btn-primary">
+                    <%= lang === 'en' ? 'Subscribe' : 'عضویت در خبرنامه' %>
+                </button>
+            </form>
+        </div>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

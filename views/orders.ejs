@@ -1,0 +1,62 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<main class="nx-container py-10 space-y-10 max-w-4xl">
+    <div class="space-y-2">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
+            <%= lang === 'en' ? 'Order Tracking & Digital Vault' : 'پیگیری سفارش و دریافت اطلاعات دیجیتال' %>
+        </h1>
+        <p class="text-sm text-slate-400">
+            <%= lang === 'en' ? 'Enter your order code and email address to view live status and decrypted fulfillment.' : 'شماره سفارش و ایمیل ثبت‌شده هنگام خرید را وارد کنید تا وضعیت سفارش و کد تحویل نمایش داده شود.' %>
+        </p>
+    </div>
+
+    <form method="GET" action="/orders" class="nx-panel p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+        <div>
+            <label class="block text-xs text-slate-300 mb-1.5"><%= lang === 'en' ? 'Order Number' : 'شماره سفارش' %></label>
+            <input type="text" name="order_number" required value="<%= queryOrder || '' %>" placeholder="NX-2026-1001" class="nx-input font-mono-code" dir="ltr">
+        </div>
+        <div>
+            <label class="block text-xs text-slate-300 mb-1.5"><%= lang === 'en' ? 'Email' : 'ایمیل خریدار' %></label>
+            <input type="email" name="email" required value="<%= queryEmail || '' %>" placeholder="you@example.com" class="nx-input" dir="ltr">
+        </div>
+        <button type="submit" class="nx-btn nx-btn-primary">
+            <%= lang === 'en' ? 'Track Order' : 'جستجوی سفارش' %>
+        </button>
+    </form>
+
+    <% if (searched && !matchedOrder) { %>
+        <div class="rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-sm text-amber-200">
+            <%= lang === 'en' ? 'No matching order was found for that order code and email.' : 'سفارشی با این شماره و ایمیل یافت نشد.' %>
+        </div>
+    <% } %>
+
+    <% if (userOrders && userOrders.length) { %>
+    <section class="space-y-4">
+        <h2 class="text-lg font-bold text-white"><%= lang === 'en' ? 'Your Recent Orders' : 'سفارش‌های ثبت‌شده حساب شما' %></h2>
+        <div class="space-y-3">
+            <% userOrders.forEach(function(ord) { %>
+            <div class="nx-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-3 text-sm">
+                        <span class="font-mono-code font-bold text-white"><%= ord.order_number %></span>
+                        <span class="text-xs text-cyan-300"><%= ord.status %></span>
+                    </div>
+                    <p class="text-xs text-slate-400">
+                        <%= ord.items.map(i => i.product_name_snapshot).join(' · ') %>
+                    </p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="font-bold text-white tabular-nums text-sm"><%= formatToman(ord.total_toman) %> <%= t.toman %></span>
+                    <a href="/orders/<%= encodeURIComponent(ord.order_number) %>" class="nx-btn nx-btn-secondary text-xs">
+                        <%= lang === 'en' ? 'View Vault' : 'جزئیات و کد تحویل' %>
+                    </a>
+                </div>
+            </div>
+            <% }) %>
+        </div>
+    </section>
+    <% } %>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,129 +1,114 @@
-const menuToggle = document.querySelector('.menu-toggle');
-const mobileMenu = document.querySelector('#mobile-menu');
-const searchToggle = document.querySelector('.search-toggle');
-const searchPanel = document.querySelector('#search-panel');
-const searchInput = document.querySelector('#store-search');
-const searchFeedback = document.querySelector('.search-feedback');
-const productCards = [...document.querySelectorAll('.product-card')];
-const emptyResults = document.querySelector('.empty-results');
-let selectedCategory = '';
-
-function setExpanded(button, expanded) {
-    button?.setAttribute('aria-expanded', String(expanded));
-}
-
-function closeMobileMenu() {
-    if (!menuToggle || !mobileMenu) return;
-
-    menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.setAttribute('aria-label', 'باز کردن منو');
-    mobileMenu.hidden = true;
-}
-
-function closeSearch() {
-    if (!searchToggle || !searchPanel) return;
-
-    setExpanded(searchToggle, false);
-    searchToggle.setAttribute('aria-label', 'باز کردن جست‌وجو');
-    searchPanel.hidden = true;
-}
-
-menuToggle?.addEventListener('click', () => {
-    const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
-    const nextExpanded = !expanded;
-
-    menuToggle.setAttribute('aria-expanded', String(nextExpanded));
-    menuToggle.setAttribute('aria-label', nextExpanded ? 'بستن منو' : 'باز کردن منو');
-    mobileMenu.hidden = !nextExpanded;
-    if (nextExpanded) closeSearch();
-});
-
-mobileMenu?.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', closeMobileMenu);
-});
-
-searchToggle?.addEventListener('click', () => {
-    const expanded = searchToggle.getAttribute('aria-expanded') === 'true';
-    const nextExpanded = !expanded;
-
-    setExpanded(searchToggle, nextExpanded);
-    searchToggle.setAttribute('aria-label', nextExpanded ? 'بستن جست‌وجو' : 'باز کردن جست‌وجو');
-    searchPanel.hidden = !nextExpanded;
-    if (nextExpanded) {
-        closeMobileMenu();
-        searchInput.focus();
-    }
-});
-
-document.querySelector('.search-close')?.addEventListener('click', closeSearch);
-
-function filterProducts() {
-    const query = searchInput?.value.trim().toLocaleLowerCase('fa') ?? '';
-    let visibleCount = 0;
-
-    productCards.forEach((card) => {
-        const categoryMatches = !selectedCategory || card.dataset.category === selectedCategory;
-        const searchMatches = !query || `${card.dataset.search} ${card.textContent}`.toLocaleLowerCase('fa').includes(query);
-        const visible = categoryMatches && searchMatches;
-
-        card.hidden = !visible;
-        if (visible) visibleCount += 1;
-    });
-
-    if (emptyResults) emptyResults.hidden = visibleCount > 0;
-    if (searchFeedback) {
-        searchFeedback.textContent = query
-            ? (visibleCount ? `${visibleCount} نتیجه` : 'نتیجه‌ای پیدا نشد.')
-            : '';
-    }
-}
-
-searchInput?.addEventListener('input', filterProducts);
-
-document.querySelectorAll('[data-filter]').forEach((link) => {
-    link.addEventListener('click', () => {
-        selectedCategory = link.dataset.filter ?? '';
-        if (searchInput) searchInput.value = '';
-        filterProducts();
-        closeMobileMenu();
-        closeSearch();
-    });
-});
-
-const categoryToggles = [...document.querySelectorAll('[data-category-toggle]')];
-
-categoryToggles.forEach((toggle) => {
-    toggle.addEventListener('click', (event) => {
-        event.preventDefault();
-        const subcategories = document.getElementById(toggle.getAttribute('aria-controls'));
-        if (!subcategories) return;
-
-        const expanded = toggle.getAttribute('aria-expanded') === 'true';
-        categoryToggles.forEach((otherToggle) => {
-            const otherSubcategories = document.getElementById(otherToggle.getAttribute('aria-controls'));
-            if (otherSubcategories) otherSubcategories.hidden = true;
-            otherToggle.setAttribute('aria-expanded', 'false');
+document.addEventListener('DOMContentLoaded', () => {
+    // Mobile menu drawer toggle
+    const menuBtn = document.querySelector('[data-mobile-menu-toggle]');
+    const drawer = document.querySelector('[data-mobile-drawer]');
+    if (menuBtn && drawer) {
+        menuBtn.addEventListener('click', () => {
+            drawer.classList.toggle('is-open');
         });
+    }
 
-        subcategories.hidden = expanded;
-        toggle.setAttribute('aria-expanded', String(!expanded));
-        selectedCategory = '';
-        if (searchInput) searchInput.value = '';
-        filterProducts();
-        if (!expanded) subcategories.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // AJAX Add-to-Cart enhancement (falls back seamlessly to standard form POST)
+    document.querySelectorAll('form[data-ajax-cart]').forEach((form) => {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const origText = submitBtn ? submitBtn.textContent : '';
+            if (submitBtn) submitBtn.disabled = true;
+
+            try {
+                const body = new URLSearchParams(new FormData(form));
+                const res = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                    },
+                    body: body.toString(),
+                });
+                const data = await res.json();
+                if (res.ok && data.ok) {
+                    document.querySelectorAll('[data-cart-badge]').forEach((el) => {
+                        el.textContent = String(data.cartCount ?? 0);
+                    });
+                    showToast('محصول با موفقیت به سبد خرید اضافه شد.');
+                } else {
+                    showToast(data.error || 'خطا در افزودن محصول به سبد خرید.', true);
+                }
+            } catch {
+                form.submit();
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = origText;
+                }
+            }
+        });
+    });
+
+    // Product Detail Page variant selector
+    const variantRadios = document.querySelectorAll('[data-variant-option]');
+    if (variantRadios.length) {
+        const priceEl = document.querySelector('[data-pdp-price]');
+        const compareEl = document.querySelector('[data-pdp-compare]');
+        const skuEl = document.querySelector('[data-pdp-sku]');
+        const deliveryEl = document.querySelector('[data-pdp-delivery]');
+        const stockEl = document.querySelector('[data-pdp-stock]');
+        const hiddenInput = document.querySelector('[data-pdp-variant-input]');
+        const addBtn = document.querySelector('[data-pdp-add-btn]');
+
+        const updateVariantDisplay = (radio) => {
+            if (!radio) return;
+            if (priceEl) priceEl.textContent = radio.dataset.priceFormatted;
+            if (compareEl) {
+                if (radio.dataset.compareFormatted) {
+                    compareEl.textContent = radio.dataset.compareFormatted;
+                    compareEl.style.display = 'inline';
+                } else {
+                    compareEl.style.display = 'none';
+                }
+            }
+            if (skuEl) skuEl.textContent = radio.dataset.sku;
+            if (deliveryEl) deliveryEl.textContent = radio.dataset.deliveryLabel;
+            if (stockEl) stockEl.textContent = radio.dataset.stockLabel;
+            if (hiddenInput) hiddenInput.value = radio.value;
+            if (addBtn) {
+                const available = radio.dataset.inStock === 'true';
+                addBtn.disabled = !available;
+                addBtn.classList.toggle('opacity-50', !available);
+            }
+        };
+
+        variantRadios.forEach((r) => {
+            r.addEventListener('change', () => updateVariantDisplay(r));
+        });
+    }
+
+    // PDP Thumbnail gallery switch
+    document.querySelectorAll('[data-gallery-thumb]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const target = document.querySelector('[data-gallery-main]');
+            if (target && btn.dataset.src) {
+                target.src = btn.dataset.src;
+            }
+        });
     });
 });
 
-document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-        closeMobileMenu();
-        closeSearch();
-    }
-});
+function showToast(message, isError = false) {
+    document.querySelectorAll('.nx-toast').forEach((el) => el.remove());
+    const toast = document.createElement('div');
+    toast.className = 'nx-toast';
+    if (isError) toast.style.borderColor = '#EF4444';
+    toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3500);
+}
 
-document.querySelector('.newsletter-form')?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const feedback = document.querySelector('.newsletter-feedback');
-
-    if (feedback) feedback.textContent = 'خبرنامه هنوز فعال نشده؛ ایمیلی ذخیره نشد.';
-});
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}

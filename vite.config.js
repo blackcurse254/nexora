@@ -1,39 +1,24 @@
 import tailwindcss from '@tailwindcss/vite';
-import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
-import { defineConfig, lazyPlugins } from 'vite-plus';
+import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
-    plugins: lazyPlugins(() => [
-        laravel({
-            input: [
-                'resources/css/app.css',
-                'resources/css/store.css',
-                'resources/js/app.js',
-                /* @chisel-passkeys */
-                'resources/js/passkeys.js',
-                /* @end-chisel-passkeys */
-            ],
-            refresh: true,
-            fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
-            ],
-        }),
-        tailwindcss(),
-    ]),
-    server: {
-        cors: true,
-        watch: {
-            ignored: [
-                '**/.agents/**',
-                '**/.claude/**',
-                '**/.cursor/**',
-                '**/.junie/**',
-                '**/storage/framework/views/**',
-                '**/vendor/**',
-            ],
+    publicDir: false,
+    plugins: [tailwindcss()],
+    build: {
+        outDir: 'public/assets',
+        emptyOutDir: false,
+        rollupOptions: {
+            input: {
+                app: 'resources/css/app.css',
+                store: 'resources/css/store.css',
+                main: 'resources/js/app.js',
+                firebase: 'resources/js/firebase-client.js',
+            },
+            output: {
+                entryFileNames: '[name].js',
+                chunkFileNames: '[name].js',
+                assetFileNames: '[name][extname]',
+            },
         },
     },
 });

@@ -1,0 +1,50 @@
+<%- include('../partials/header') %>
+
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-2xl font-extrabold text-white">مدیریت سفارش‌ها</h1>
+    <div class="flex flex-wrap gap-2 text-xs">
+        <a href="/admin/orders" class="px-3 py-1.5 rounded-lg border border-white/15 <%= !statusFilter ? 'bg-violet-600 text-white' : 'text-slate-300' %>">همه</a>
+        <a href="/admin/orders?status=pending_payment" class="px-3 py-1.5 rounded-lg border border-white/15 <%= statusFilter === 'pending_payment' ? 'bg-violet-600 text-white' : 'text-slate-300' %>">در انتظار پرداخت</a>
+        <a href="/admin/orders?status=processing" class="px-3 py-1.5 rounded-lg border border-white/15 <%= statusFilter === 'processing' ? 'bg-violet-600 text-white' : 'text-slate-300' %>">در حال پردازش</a>
+        <a href="/admin/orders?status=fulfilled" class="px-3 py-1.5 rounded-lg border border-white/15 <%= statusFilter === 'fulfilled' ? 'bg-violet-600 text-white' : 'text-slate-300' %>">تکمیل‌شده</a>
+        <a href="/admin/orders?status=cancelled" class="px-3 py-1.5 rounded-lg border border-white/15 <%= statusFilter === 'cancelled' ? 'bg-violet-600 text-white' : 'text-slate-300' %>">لغوشده</a>
+    </div>
+</div>
+
+<div class="admin-table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>شماره</th>
+                <th>مشتری</th>
+                <th>تأمین / اقلام</th>
+                <th>وضعیت</th>
+                <th>پرداخت</th>
+                <th>جمع کل</th>
+                <th>جزئیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% orders.forEach(function(ord) { %>
+            <tr>
+                <td class="font-mono-code font-bold text-white"><%= ord.order_number %></td>
+                <td>
+                    <span class="block text-white font-semibold"><%= ord.customer_name %></span>
+                    <span class="block text-xs text-slate-400 font-mono-code"><%= ord.customer_email %></span>
+                </td>
+                <td class="text-xs text-slate-300">
+                    <%= ord.items.map(i => i.product_name_snapshot + ' [' + (i.supplier_code_snapshot || '—') + ']').join(' · ') %>
+                </td>
+                <td class="font-mono-code text-xs text-cyan-300"><%= ord.status %></td>
+                <td class="font-mono-code text-xs text-slate-300"><%= ord.payment_status %></td>
+                <td class="tabular-nums font-bold text-white"><%= formatToman(ord.total_toman) %> تومان</td>
+                <td>
+                    <a href="/admin/orders/<%= ord.id %>" class="px-3 py-1.5 rounded-lg bg-violet-600/25 border border-violet-500/40 text-xs text-violet-200 hover:bg-violet-600/40">مدیریت</a>
+                </td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+
+<%- include('../partials/footer') %>

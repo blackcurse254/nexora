@@ -1,0 +1,52 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<main class="nx-container py-10 max-w-3xl space-y-8">
+    <div class="flex items-center justify-between gap-4">
+        <h1 class="text-2xl font-extrabold text-white"><%= lang === 'en' ? 'Profile & Security Settings' : 'تنظیمات پروفایل و امنیت' %></h1>
+        <a href="/dashboard" class="nx-btn nx-btn-secondary text-xs"><%= lang === 'en' ? 'Back to Account' : 'بازگشت به داشبورد' %></a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <form method="POST" action="/account/profile" class="nx-panel p-6 space-y-4">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <h2 class="text-base font-bold text-white"><%= lang === 'en' ? 'Account Details' : 'مشخصات فردی' %></h2>
+            <div>
+                <label class="block text-xs text-slate-400 mb-1"><%= lang === 'en' ? 'Name' : 'نام نمایشی' %></label>
+                <input type="text" name="name" required value="<%= user.name %>" class="nx-input">
+            </div>
+            <div>
+                <label class="block text-xs text-slate-400 mb-1"><%= lang === 'en' ? 'Phone' : 'شماره تماس' %></label>
+                <input type="text" name="phone" value="<%= user.phone || '' %>" class="nx-input" dir="ltr" placeholder="09120000000">
+            </div>
+            <div>
+                <label class="block text-xs text-slate-400 mb-1"><%= lang === 'en' ? 'Language' : 'زبان پیش‌فرض' %></label>
+                <select name="preferred_locale" class="nx-select">
+                    <option value="fa" <%= user.preferred_locale !== 'en' ? 'selected' : '' %>>فارسی (RTL)</option>
+                    <option value="en" <%= user.preferred_locale === 'en' ? 'selected' : '' %>>English (LTR)</option>
+                </select>
+            </div>
+            <button type="submit" class="nx-btn nx-btn-primary w-full text-xs"><%= lang === 'en' ? 'Save Profile' : 'ذخیره تغییرات' %></button>
+        </form>
+
+        <form method="POST" action="/account/password" class="nx-panel p-6 space-y-4">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <h2 class="text-base font-bold text-white"><%= lang === 'en' ? 'Change Password' : 'تغییر رمز عبور' %></h2>
+            <div>
+                <label class="block text-xs text-slate-400 mb-1"><%= lang === 'en' ? 'Current Password' : 'رمز عبور فعلی' %></label>
+                <input type="password" name="current_password" required class="nx-input" dir="ltr">
+            </div>
+            <div>
+                <label class="block text-xs text-slate-400 mb-1"><%= lang === 'en' ? 'New Password (min 8)' : 'رمز عبور جدید (حداقل ۸ کاراکتر)' %></label>
+                <input type="password" name="new_password" required minlength="8" class="nx-input" dir="ltr">
+            </div>
+            <div>
+                <label class="block text-xs text-slate-400 mb-1"><%= lang === 'en' ? 'Confirm Password' : 'تکرار رمز عبور جدید' %></label>
+                <input type="password" name="confirm_password" required minlength="8" class="nx-input" dir="ltr">
+            </div>
+            <button type="submit" class="nx-btn nx-btn-secondary w-full text-xs"><%= lang === 'en' ? 'Update Password' : 'به‌روزرسانی رمز عبور' %></button>
+        </form>
+    </div>
+</main>
+
+<%- include('../partials/footer') %>

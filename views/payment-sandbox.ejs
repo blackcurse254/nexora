@@ -1,0 +1,49 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<main class="nx-container py-14 max-w-xl">
+    <div class="nx-panel p-7 sm:p-9 space-y-6 border-amber-400/35">
+        <div class="space-y-1">
+            <p class="text-xs font-mono-code text-amber-300 uppercase">SANDBOX PAYMENT SIMULATOR</p>
+            <h1 class="text-2xl font-extrabold text-white"><%= gateway.name %></h1>
+            <p class="text-xs text-slate-400">
+                <%= lang === 'en' ? 'This is a safe development sandbox. No real bank transfer or card charge occurs.' : 'این صفحه شبیه‌ساز آزمایشی درگاه پرداخت است و هیچ وجه واقعی از حساب بانکی کسر نمی‌شود.' %>
+            </p>
+        </div>
+
+        <div class="nx-card p-4 space-y-2.5 text-sm">
+            <div class="flex justify-between">
+                <span class="text-slate-400"><%= lang === 'en' ? 'Order Number' : 'شماره سفارش' %></span>
+                <span class="font-mono-code font-bold text-white"><%= order ? order.order_number : '—' %></span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-slate-400"><%= lang === 'en' ? 'Authority Code' : 'شناسه مرجع' %></span>
+                <span class="font-mono-code text-cyan-300 text-xs"><%= payment.authority %></span>
+            </div>
+            <div class="flex justify-between pt-2 border-t border-white/10">
+                <span class="text-slate-300 font-semibold"><%= lang === 'en' ? 'Amount' : 'مبلغ تراکنش' %></span>
+                <span class="font-extrabold text-white tabular-nums"><%= formatToman(payment.amount_toman) %> <%= t.toman %></span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <form method="POST" action="/payments/sandbox/<%= encodeURIComponent(payment.authority) %>/complete">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="outcome" value="paid">
+                <button type="submit" class="nx-btn nx-btn-primary w-full">
+                    <%= lang === 'en' ? 'Confirm Test Payment' : 'تأیید پرداخت آزمایشی' %>
+                </button>
+            </form>
+
+            <form method="POST" action="/payments/sandbox/<%= encodeURIComponent(payment.authority) %>/complete">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="outcome" value="failed">
+                <button type="submit" class="nx-btn nx-btn-danger w-full">
+                    <%= lang === 'en' ? 'Simulate Failed Payment' : 'شبیه‌سازی خطای پرداخت' %>
+                </button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<%- include('partials/footer') %>

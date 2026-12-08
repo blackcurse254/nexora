@@ -1,0 +1,50 @@
+<%- include('../partials/header') %>
+
+<h1 class="text-2xl font-extrabold text-white">تنظیمات فروشگاه نکسورا</h1>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <form method="POST" action="/admin/settings" class="lg:col-span-7 admin-card p-6 space-y-4">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div>
+            <label class="block text-xs text-slate-400 mb-1">نام فارسی فروشگاه</label>
+            <input type="text" name="store_name" required value="<%= settings.store_name %>" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm">
+        </div>
+        <div>
+            <label class="block text-xs text-slate-400 mb-1">نام انگلیسی فروشگاه</label>
+            <input type="text" name="store_name_en" required value="<%= settings.store_name_en %>" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm" dir="ltr">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">ایمیل پشتیبانی</label>
+                <input type="email" name="support_email" value="<%= settings.support_email %>" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm" dir="ltr">
+            </div>
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">تلگرام پشتیبانی</label>
+                <input type="text" name="support_telegram" value="<%= settings.support_telegram %>" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm" dir="ltr">
+            </div>
+        </div>
+        <div>
+            <label class="block text-xs text-slate-400 mb-1">تلفن پشتیبانی</label>
+            <input type="text" name="support_phone" value="<%= settings.support_phone %>" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm" dir="ltr">
+        </div>
+        <div class="space-y-2 pt-2 text-sm text-slate-300">
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" name="prefer_supplier_reliability" value="1" <%= settings.prefer_supplier_reliability ? 'checked' : '' %> class="accent-violet-500">
+                <span>اولویت‌دهی به امتیاز اطمینان تأمین‌کننده هنگام انتخاب خودکار</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" name="payment_test_mode" value="1" <%= settings.payment_test_mode ? 'checked' : '' %> class="accent-violet-500">
+                <span>حالت آزمایشی (Sandbox) برای درگاه‌های پرداخت</span>
+            </label>
+        </div>
+        <button type="submit" class="px-5 py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold cursor-pointer">ذخیره تنظیمات</button>
+    </form>
+
+    <div class="lg:col-span-5 admin-card p-6 space-y-3 text-xs">
+        <h2 class="text-base font-bold text-white">وضعیت اتصال پایگاه‌داده رابطه‌ای</h2>
+        <p class="text-slate-300 leading-relaxed"><%= postgresStatus.note %></p>
+        <p class="text-slate-500 font-mono-code">Migration File: /src/db/migrations/001_initial_commerce_schema.sql</p>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

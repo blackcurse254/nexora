@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+
+<div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-extrabold text-white">مدیریت تأمین‌کنندگان (TUNVN / Birgen)</h1>
+    <a href="/admin/suppliers/create" class="px-4 py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">+ تأمین‌کننده جدید</a>
+</div>
+
+<div class="admin-table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>نام / کد</th>
+                <th>نوع اتصال</th>
+                <th>امتیاز اطمینان</th>
+                <th>اولویت</th>
+                <th>کلید رمزنگاری‌شده</th>
+                <th>وضعیت</th>
+                <th>عملیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% suppliers.forEach(function(s) { %>
+            <tr>
+                <td>
+                    <span class="block font-bold text-white"><%= s.name %></span>
+                    <span class="block text-xs font-mono-code text-cyan-300"><%= s.code %></span>
+                </td>
+                <td class="font-mono-code text-xs text-slate-300"><%= s.integration_type %></td>
+                <td class="tabular-nums text-emerald-400"><%= s.reliability_score ?? 100 %>%</td>
+                <td class="tabular-nums text-white"><%= s.priority %></td>
+                <td class="font-mono-code text-xs text-slate-400"><%= s.has_credentials ? 'ENCRYPTED (AES-256)' : 'SANDBOX' %></td>
+                <td class="font-mono-code text-xs <%= s.status === 'active' ? 'text-emerald-400' : 'text-rose-400' %>"><%= s.status %></td>
+                <td>
+                    <div class="flex items-center gap-2">
+                        <a href="/admin/suppliers/<%= s.id %>/edit" class="px-3 py-1 rounded border border-white/15 text-xs text-slate-200 hover:bg-white/5">ویرایش</a>
+                        <form method="POST" action="/admin/suppliers/<%= s.id %>?_method=DELETE">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit" class="px-3 py-1 rounded bg-rose-500/15 text-rose-200 text-xs cursor-pointer">غیرفعال</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+
+<%- include('../partials/footer') %>

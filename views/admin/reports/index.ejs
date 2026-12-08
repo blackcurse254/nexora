@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+
+<h1 class="text-2xl font-extrabold text-white">گزارش‌های فروش، تأمین و عملکرد</h1>
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="admin-card p-5">
+        <span class="text-xs text-slate-400">درآمد کل تأییدشده</span>
+        <p class="text-2xl font-extrabold text-cyan-300 mt-1 tabular-nums"><%= formatToman(metrics.totalSales) %> تومان</p>
+    </div>
+    <div class="admin-card p-5">
+        <span class="text-xs text-slate-400">تعداد کل سفارش‌ها</span>
+        <p class="text-2xl font-extrabold text-white mt-1 tabular-nums"><%= persianDigits(metrics.orderCount) %></p>
+    </div>
+    <div class="admin-card p-5">
+        <span class="text-xs text-slate-400">اعضای خبرنامه</span>
+        <p class="text-2xl font-extrabold text-violet-300 mt-1 tabular-nums"><%= persianDigits(newsletterCount) %></p>
+    </div>
+</div>
+
+<div class="admin-table-wrap">
+    <div class="p-4 border-b border-white/10">
+        <h2 class="text-base font-bold text-white">تفکیک عملکرد تأمین‌کنندگان</h2>
+    </div>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>تأمین‌کننده</th>
+                <th>کد</th>
+                <th>امتیاز اطمینان</th>
+                <th>اقلام فروخته‌شده</th>
+                <th>فروش ناخالص تومانی</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% supplierSummary.forEach(function(s) { %>
+            <tr>
+                <td class="font-bold text-white"><%= s.name %></td>
+                <td class="font-mono-code text-xs text-cyan-300"><%= s.code %></td>
+                <td class="tabular-nums text-emerald-400"><%= s.reliability_score ?? 100 %>%</td>
+                <td class="tabular-nums text-white"><%= persianDigits(s.items_sold) %></td>
+                <td class="tabular-nums font-bold text-white"><%= formatToman(s.gross_revenue_toman) %> تومان</td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,74 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<main class="nx-container py-10 space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <p class="text-xs font-mono-code text-cyan-300"><%= user.email %></p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+                <%= lang === 'en' ? 'Customer Account' : 'داشبورد حساب کاربری' %> · <%= user.name %>
+            </h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="/account/profile" class="nx-btn nx-btn-secondary text-xs"><%= lang === 'en' ? 'Profile & Security' : 'پروفایل و امنیت' %></a>
+            <% if (user.is_admin) { %>
+                <a href="/admin" class="nx-btn nx-btn-secondary text-xs text-violet-300"><%= t.navAdmin %></a>
+            <% } %>
+            <form method="POST" action="/logout">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="nx-btn nx-btn-danger text-xs"><%= t.logout %></button>
+            </form>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="nx-card p-5">
+            <span class="block text-xs text-slate-400"><%= lang === 'en' ? 'Total Orders' : 'تعداد سفارش‌ها' %></span>
+            <span class="block text-2xl font-extrabold text-white mt-1 tabular-nums"><%= persianDigits(userOrders.length) %></span>
+        </div>
+        <div class="nx-card p-5">
+            <span class="block text-xs text-slate-400"><%= lang === 'en' ? 'Completed Fulfillments' : 'سفارش‌های تحویل‌شده' %></span>
+            <span class="block text-2xl font-extrabold text-emerald-400 mt-1 tabular-nums"><%= persianDigits(userOrders.filter(o => o.status === 'fulfilled').length) %></span>
+        </div>
+        <div class="nx-card p-5">
+            <span class="block text-xs text-slate-400"><%= lang === 'en' ? 'Preferred Language' : 'زبان پیش‌فرض' %></span>
+            <span class="block text-lg font-bold text-cyan-300 mt-1 font-mono-code"><%= user.preferred_locale === 'en' ? 'English (LTR)' : 'فارسی (RTL)' %></span>
+        </div>
+    </div>
+
+    <section class="space-y-4">
+        <h2 class="text-lg font-extrabold text-white"><%= lang === 'en' ? 'Order History & Fulfillments' : 'تاریخچه سفارش‌ها و لایسنس‌ها' %></h2>
+
+        <% if (!userOrders.length) { %>
+            <div class="nx-panel p-10 text-center space-y-3">
+                <p class="text-base font-bold text-white"><%= lang === 'en' ? 'No orders yet' : 'هنوز سفارشی ثبت نکرده‌اید' %></p>
+                <a href="/catalog" class="nx-btn nx-btn-primary inline-flex text-xs"><%= lang === 'en' ? 'Explore Catalog' : 'مشاهده محصولات' %></a>
+            </div>
+        <% } else { %>
+            <div class="space-y-3">
+                <% userOrders.forEach(function(ord) { %>
+                <div class="nx-panel p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-3 text-sm">
+                            <span class="font-mono-code font-bold text-white"><%= ord.order_number %></span>
+                            <span class="text-xs text-cyan-300 font-mono-code"><%= ord.status %></span>
+                            <span class="text-xs text-slate-400 font-mono-code"><%= ord.payment_status %></span>
+                        </div>
+                        <p class="text-xs text-slate-400">
+                            <%= ord.items.map(i => i.product_name_snapshot + ' (' + i.variant_name_snapshot + ')').join(' · ') %>
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="font-bold text-white tabular-nums text-sm"><%= formatToman(ord.total_toman) %> <%= t.toman %></span>
+                        <a href="/orders/<%= encodeURIComponent(ord.order_number) %>" class="nx-btn nx-btn-secondary text-xs">
+                            <%= lang === 'en' ? 'Open Vault' : 'مشاهده تحویل' %>
+                        </a>
+                    </div>
+                </div>
+                <% }) %>
+            </div>
+        <% } %>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

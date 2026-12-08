@@ -4,13 +4,19 @@
     "type": "module",
     "scripts": {
         "build": "vp build",
-        "dev": "vp dev"
+        "dev": "vp build && node server.js",
+        "start": "node server.js",
+        "lint": "node --check server.js && node --check src/store/data.js && node --check src/services/commerce.js && node --check src/services/payments.js && node --check src/integrations/suppliers.js && node --check src/middleware/security.js && node --check src/utils/crypto.js && node --check src/utils/money.js && node --check src/utils/validators.js && node --check src/utils/i18n.js && npx eslint firestore.rules"
     },
     "dependencies": {
-        "@laravel/passkeys": "^0.2.0",
+        "@firebase/eslint-plugin-security-rules": "^0.0.2",
         "@tailwindcss/vite": "^4.1.11",
-        "concurrently": "^10.0.3",
-        "laravel-vite-plugin": "^3.1",
+        "ejs": "^7.0.2",
+        "eslint": "^10.16.0",
+        "express": "^5.3.0",
+        "firebase": "^13.4.0",
+        "firebase-admin": "^14.6.0",
+        "multer": "^2.5.0",
         "tailwindcss": "^4.0.7",
         "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
         "vite-plus": "1.8.0"
