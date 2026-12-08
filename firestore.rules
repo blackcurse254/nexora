@@ -37,9 +37,11 @@ service cloud.firestore {
       return isVerifiedUser() && request.auth.uid == userId;
     }
 
+    // Trusted Admin Check: custom Firebase claims OR explicit server-provisioned /admins/{uid} record
     function isAdmin() {
       return isVerifiedUser() && (
-        request.auth.token.email == 'shayan.usefi6@gmail.com' ||
+        request.auth.token.admin == true ||
+        request.auth.token.role == 'admin' ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
@@ -122,7 +124,7 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
-    // Admins collection (admin read only, immutable via client)
+    // Admins collection (admin read only, strictly immutable from client SDK)
     match /admins/{uid} {
       allow get: if isAdmin() && isValidId(uid);
       allow list: if false;

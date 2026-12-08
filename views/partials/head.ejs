@@ -3,12 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="<%= csrfToken %>">
     <title><%= typeof pageTitle !== 'undefined' ? pageTitle : 'نکسورا | NEXORA' %></title>
     <meta name="description" content="<%= typeof pageDescription !== 'undefined' ? pageDescription : 'فروشگاه تخصصی ابزارهای هوش مصنوعی، اشتراک‌های دیجیتال، VPN و گیفت‌کارت در ایران.' %>">
+    <link rel="canonical" href="<%= typeof canonicalUrl !== 'undefined' ? canonicalUrl : (baseUrl + currentPath) %>">
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="<%= typeof storeSettings !== 'undefined' ? (storeSettings.store_name_en || 'NEXORA') : 'NEXORA' %>">
+    <meta property="og:locale" content="<%= lang === 'en' ? 'en_US' : 'fa_IR' %>">
     <meta property="og:title" content="<%= typeof pageTitle !== 'undefined' ? pageTitle : 'نکسورا | NEXORA' %>">
     <meta property="og:description" content="<%= typeof pageDescription !== 'undefined' ? pageDescription : 'فروشگاه تخصصی محصولات دیجیتال با تحویل امن.' %>">
-    <meta property="og:url" content="<%= baseUrl + currentPath %>">
+    <meta property="og:url" content="<%= typeof canonicalUrl !== 'undefined' ? canonicalUrl : (baseUrl + currentPath) %>">
+    <meta property="og:image" content="<%= typeof ogImage !== 'undefined' && ogImage ? ogImage : (baseUrl + '/images/product_ai_subscription_1796766967755.jpg') %>">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="<%= typeof pageTitle !== 'undefined' ? pageTitle : 'نکسورا | NEXORA' %>">
     <meta name="twitter:description" content="<%= typeof pageDescription !== 'undefined' ? pageDescription : 'فروشگاه تخصصی محصولات دیجیتال با تحویل امن.' %>">

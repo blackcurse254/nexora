@@ -1,24 +1,39 @@
 /**
- * PostgreSQL Adapter Abstraction (Object Method for Cloud SQL / External Postgres).
- * Cloud SQL provisioning in this AI Studio project encountered:
- * DEVELOPER_EDITION_QUOTA_PER_PROJECT_EXHAUSTED (max 2 apps per project).
- * Persistence is routed through provisioned Firebase Firestore; this adapter remains
- * ready whenever SQL_HOST / SQL_USER / SQL_PASSWORD / SQL_DB_NAME are configured.
+ * PostgreSQL Adapter Status & Connection Descriptor.
+ * Supports POSTGRES_URL or discrete SQL_HOST / SQL_USER / SQL_PASSWORD / SQL_DB_NAME variables.
  */
-export function getPostgresStatus() {
-    const configured = Boolean(
-        process.env.SQL_HOST &&
-        process.env.SQL_USER &&
-        process.env.SQL_PASSWORD &&
-        process.env.SQL_DB_NAME,
-    );
+export function getPostgresConfig() {
+    if (process.env.POSTGRES_URL) {
+        return {
+            configured: true,
+            connectionString: process.env.POSTGRES_URL,
+            ssl: process.env.SQL_SSL === 'true' ? { rejectUnauthorized: false } : false,
+        };
+    }
 
+    if (process.env.SQL_HOST && process.env.SQL_USER && process.env.SQL_PASSWORD && process.env.SQL_DB_NAME) {
+        return {
+            configured: true,
+            host: process.env.SQL_HOST,
+            port: Number(process.env.SQL_PORT) || 5432,
+            user: process.env.SQL_USER,
+            password: process.env.SQL_PASSWORD,
+            database: process.env.SQL_DB_NAME,
+            ssl: process.env.SQL_SSL === 'true' ? { rejectUnauthorized: false } : false,
+        };
+    }
+
+    return { configured: false };
+}
+
+export function getPostgresStatus() {
+    const cfg = getPostgresConfig();
     return {
-        configured,
+        configured: cfg.configured,
         dialect: 'postgresql',
         migrationFile: 'src/db/migrations/001_initial_commerce_schema.sql',
-        blocker: configured
-            ? null
-            : 'Cloud SQL Developer Edition quota exhausted (DEVELOPER_EDITION_QUOTA_PER_PROJECT_EXHAUSTED); Firebase Firestore provisioned as active persistence backend.',
+        note: cfg.configured
+            ? 'PostgreSQL connection variables configured.'
+            : 'PostgreSQL credentials (POSTGRES_URL / SQL_HOST) not configured; Cloud SQL Developer Edition quota was exhausted in this GCP project.',
     };
 }

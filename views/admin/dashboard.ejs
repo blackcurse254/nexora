@@ -92,17 +92,17 @@
             </div>
             <div class="p-3 rounded-lg bg-white/[0.03] border border-white/10 space-y-1">
                 <div class="flex justify-between">
-                    <span class="font-bold text-white">Cloud SQL PostgreSQL</span>
-                    <span class="text-amber-300 font-mono-code"><%= postgresStatus.configured ? 'CONFIGURED' : 'QUOTA BLOCKED' %></span>
+                    <span class="font-bold text-white">PostgreSQL / Persistent Ledger</span>
+                    <span class="text-cyan-300 font-mono-code"><%= postgresStatus.configured ? 'POSTGRESQL ACTIVE' : 'LOCAL DEV LEDGER' %></span>
                 </div>
                 <p class="text-slate-400 leading-relaxed"><%= postgresStatus.note %></p>
             </div>
             <div class="p-3 rounded-lg bg-white/[0.03] border border-white/10 space-y-1">
                 <div class="flex justify-between">
                     <span class="font-bold text-white">درگاه پرداخت و تأمین‌کنندگان</span>
-                    <span class="text-cyan-300 font-mono-code">SANDBOX MODE</span>
+                    <span class="text-cyan-300 font-mono-code"><%= storeSettings.payment_test_mode ? 'SANDBOX / MANUAL QUEUE' : 'LIVE ADAPTERS' %></span>
                 </div>
-                <p class="text-slate-400">درگاه زرین‌پال/آیدی‌پی و آداپتورهای TUNVN/Birgen در حالت آزمایشی اجرا می‌شوند.</p>
+                <p class="text-slate-400">تأمین‌کنندگان بدون کلید API زنده به‌صورت خودکار وارد صف تحویل دستی می‌شوند.</p>
             </div>
         </div>
     </div>

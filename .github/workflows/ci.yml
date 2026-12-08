@@ -1,0 +1,33 @@
+name: NEXORA CI Validation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run syntax lint and Firestore rules linter
+        run: npm run lint
+
+      - name: Build frontend CSS and Firebase bundles
+        run: npm run build
+
+      - name: Run unit, persistence, security, and E2E tests
+        run: npm test

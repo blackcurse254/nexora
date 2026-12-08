@@ -12,6 +12,7 @@
                 <th>نقش</th>
                 <th>تعداد سفارش</th>
                 <th>مجموع خرید</th>
+                <th>تغییر نقش</th>
             </tr>
         </thead>
         <tbody>
@@ -20,9 +21,24 @@
                 <td class="font-mono-code text-slate-400">#<%= c.id %></td>
                 <td class="font-semibold text-white"><%= c.name %></td>
                 <td class="font-mono-code text-xs text-cyan-300"><%= c.email %></td>
-                <td class="font-mono-code text-xs <%= c.is_admin ? 'text-violet-300' : 'text-slate-400' %>"><%= c.is_admin ? 'ADMIN' : 'CUSTOMER' %></td>
+                <td class="font-mono-code text-xs <%= c.role === 'admin' ? 'text-violet-300' : (c.role === 'staff' ? 'text-cyan-300' : 'text-slate-400') %>"><%= String(c.role || 'customer').toUpperCase() %></td>
                 <td class="tabular-nums text-white"><%= persianDigits(c.orders_count) %></td>
                 <td class="tabular-nums font-bold text-white"><%= formatToman(c.total_spent) %> تومان</td>
+                <td>
+                    <% if (user && c.id !== user.id) { %>
+                    <form method="POST" action="/admin/customers/<%= c.id %>/role" class="flex items-center gap-2">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <select name="role" class="px-2 py-1 rounded bg-[#0b0e1c] border border-white/15 text-xs text-white font-mono-code">
+                            <option value="customer" <%= c.role === 'customer' ? 'selected' : '' %>>customer</option>
+                            <option value="staff" <%= c.role === 'staff' ? 'selected' : '' %>>staff</option>
+                            <option value="admin" <%= c.role === 'admin' ? 'selected' : '' %>>admin</option>
+                        </select>
+                        <button type="submit" class="px-2.5 py-1 rounded bg-violet-600/30 border border-violet-500/40 text-violet-200 text-xs cursor-pointer">ذخیره</button>
+                    </form>
+                    <% } else { %>
+                        <span class="text-xs text-slate-500">حساب جاری</span>
+                    <% } %>
+                </td>
             </tr>
             <% }) %>
         </tbody>

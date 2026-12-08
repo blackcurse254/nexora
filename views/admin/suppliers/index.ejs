@@ -33,6 +33,10 @@
                 <td>
                     <div class="flex items-center gap-2">
                         <a href="/admin/suppliers/<%= s.id %>/edit" class="px-3 py-1 rounded border border-white/15 text-xs text-slate-200 hover:bg-white/5">ویرایش</a>
+                        <form method="POST" action="/admin/suppliers/<%= s.id %>/sync">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit" class="px-3 py-1 rounded bg-cyan-500/15 text-cyan-200 text-xs cursor-pointer">همگام‌سازی موجودی</button>
+                        </form>
                         <form method="POST" action="/admin/suppliers/<%= s.id %>?_method=DELETE">
                             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                             <button type="submit" class="px-3 py-1 rounded bg-rose-500/15 text-rose-200 text-xs cursor-pointer">غیرفعال</button>

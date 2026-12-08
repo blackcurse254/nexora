@@ -58,9 +58,13 @@ export async function signInWithGoogle() {
     const result = await signInWithPopup(auth, provider);
     const idToken = await result.user.getIdToken();
 
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     const response = await fetch('/api/auth/firebase-session', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
+        },
         body: JSON.stringify({ idToken }),
     });
 

@@ -43,9 +43,13 @@
                 <%= lang === 'en' ? "Don't have an account?" : 'حساب کاربری ندارید؟' %>
                 <a href="/register" class="text-cyan-300 hover:underline font-semibold"><%= t.register %></a>
             </p>
-            <p class="text-[11px] text-slate-500 font-mono-code">
-                Demo User: test@example.com / password · Admin: admin@nexora.test / password
-            </p>
+            <% if (typeof adminBootstrapOpen !== 'undefined' && adminBootstrapOpen) { %>
+                <p>
+                    <a href="/admin/bootstrap" class="text-violet-300 hover:underline font-semibold">
+                        <%= lang === 'en' ? 'Initialize first administrator account' : 'تنظیم و ایجاد حساب مدیر اولیه سیستم' %>
+                    </a>
+                </p>
+            <% } %>
         </div>
     </div>
 </main>
