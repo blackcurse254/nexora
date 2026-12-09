@@ -1,4 +1,19 @@
+        </main>
     </div>
 </div>
+
+<!-- Non-blocking Confirmation Modal -->
+<div data-confirm-modal class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="admin-card p-6 max-w-sm w-full space-y-4">
+        <h2 id="confirm-modal-title" class="text-base font-bold text-white">تأیید عملیات</h2>
+        <p data-confirm-message-text class="text-sm text-slate-300 leading-relaxed"></p>
+        <div class="flex items-center justify-end gap-2 pt-2">
+            <button type="button" data-confirm-cancel class="admin-btn admin-btn-secondary">انصراف</button>
+            <button type="button" data-confirm-ok class="admin-btn admin-btn-danger">تأیید و ادامه</button>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/main.js" defer></script>
 </body>
 </html>

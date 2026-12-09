@@ -1,9 +1,12 @@
 <%- include('../partials/header') %>
 
-<h1 class="text-2xl font-extrabold text-white">گزارش تراکنش‌های پرداخت</h1>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <h1 class="text-2xl font-extrabold text-white">گزارش تراکنش‌های پرداخت</h1>
+    <input type="search" data-table-filter="#admin-payments-table" placeholder="جستجو مرجع یا شماره سفارش..." class="admin-input w-64 text-xs">
+</div>
 
 <div class="admin-table-wrap">
-    <table class="admin-table">
+    <table id="admin-payments-table" class="admin-table">
         <thead>
             <tr>
                 <th>مرجع (Authority)</th>
@@ -26,9 +29,9 @@
                 <td class="font-mono-code text-xs text-slate-400"><%= p.is_test_mode ? 'TEST' : 'LIVE' %></td>
                 <td>
                     <% if (p.status === 'paid') { %>
-                    <form method="POST" action="/admin/payments/<%= p.id %>/refund">
+                    <form method="POST" action="/admin/payments/<%= p.id %>/refund" data-confirm-form="آیا از ثبت بازپرداخت برای تراکنش «<%= p.authority %>» مطمئن هستید؟">
                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                        <button type="submit" class="px-3 py-1 rounded bg-rose-500/15 text-rose-200 text-xs hover:bg-rose-500/30 cursor-pointer">ثبت بازپرداخت</button>
+                        <button type="submit" class="admin-btn admin-btn-danger text-xs px-3 min-h-[2rem]">ثبت بازپرداخت</button>
                     </form>
                     <% } else { %>
                         <span class="text-xs text-slate-500">—</span>
@@ -36,6 +39,9 @@
                 </td>
             </tr>
             <% }) %>
+            <tr data-filter-empty style="display:none">
+                <td colspan="7" class="text-center text-slate-400 py-8 text-xs">تراکنشی مطابق جستجوی شما یافت نشد.</td>
+            </tr>
         </tbody>
     </table>
 </div>

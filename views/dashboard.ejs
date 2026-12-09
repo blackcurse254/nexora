@@ -2,7 +2,7 @@
 <%- include('partials/nav') %>
 
 <main class="nx-container py-10 space-y-8">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
         <div>
             <p class="text-xs font-mono-code text-cyan-300"><%= user.email %></p>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">
@@ -49,9 +49,11 @@
                 <% userOrders.forEach(function(ord) { %>
                 <div class="nx-panel p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div class="space-y-1">
-                        <div class="flex items-center gap-3 text-sm">
+                        <div class="flex flex-wrap items-center gap-2.5 text-sm">
                             <span class="font-mono-code font-bold text-white"><%= ord.order_number %></span>
+                            <span aria-hidden="true" class="text-slate-600">·</span>
                             <span class="text-xs text-cyan-300 font-mono-code"><%= ord.status %></span>
+                            <span aria-hidden="true" class="text-slate-600">·</span>
                             <span class="text-xs text-slate-400 font-mono-code"><%= ord.payment_status %></span>
                         </div>
                         <p class="text-xs text-slate-400">

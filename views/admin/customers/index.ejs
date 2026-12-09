@@ -1,9 +1,12 @@
 <%- include('../partials/header') %>
 
-<h1 class="text-2xl font-extrabold text-white">مشتریان و کاربران سیستم</h1>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <h1 class="text-2xl font-extrabold text-white">مشتریان و کاربران سیستم</h1>
+    <input type="search" data-table-filter="#admin-customers-table" placeholder="جستجو نام یا ایمیل..." class="admin-input w-64 text-xs">
+</div>
 
 <div class="admin-table-wrap">
-    <table class="admin-table">
+    <table id="admin-customers-table" class="admin-table">
         <thead>
             <tr>
                 <th>شناسه</th>
@@ -28,12 +31,12 @@
                     <% if (user && c.id !== user.id) { %>
                     <form method="POST" action="/admin/customers/<%= c.id %>/role" class="flex items-center gap-2">
                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                        <select name="role" class="px-2 py-1 rounded bg-[#0b0e1c] border border-white/15 text-xs text-white font-mono-code">
+                        <select name="role" class="admin-select min-h-[2rem] py-1 px-2 text-xs font-mono-code w-auto">
                             <option value="customer" <%= c.role === 'customer' ? 'selected' : '' %>>customer</option>
                             <option value="staff" <%= c.role === 'staff' ? 'selected' : '' %>>staff</option>
                             <option value="admin" <%= c.role === 'admin' ? 'selected' : '' %>>admin</option>
                         </select>
-                        <button type="submit" class="px-2.5 py-1 rounded bg-violet-600/30 border border-violet-500/40 text-violet-200 text-xs cursor-pointer">ذخیره</button>
+                        <button type="submit" class="admin-btn admin-btn-secondary text-xs px-2.5 min-h-[2rem] text-violet-300">ذخیره</button>
                     </form>
                     <% } else { %>
                         <span class="text-xs text-slate-500">حساب جاری</span>
@@ -41,6 +44,9 @@
                 </td>
             </tr>
             <% }) %>
+            <tr data-filter-empty style="display:none">
+                <td colspan="7" class="text-center text-slate-400 py-8 text-xs">کاربری مطابق جستجوی شما یافت نشد.</td>
+            </tr>
         </tbody>
     </table>
 </div>

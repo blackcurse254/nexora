@@ -4,8 +4,9 @@
 <main class="nx-container py-10 space-y-8">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <h1 class="text-2xl sm:text-3xl font-extrabold text-white"><%= t.cart %></h1>
-        <a href="/catalog" class="text-sm text-cyan-300 hover:text-cyan-200">
-            <%= lang === 'en' ? 'Continue Shopping →' : 'ادامه خرید از فروشگاه ←' %>
+        <a href="/catalog" class="text-sm text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1.5">
+            <span><%= lang === 'en' ? 'Continue Shopping' : 'ادامه خرید از فروشگاه' %></span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="rtl:rotate-180" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
         </a>
     </div>
 
@@ -20,13 +21,13 @@
         <div class="lg:col-span-8 space-y-4">
             <% cart.items.forEach(function(item) { %>
             <div class="nx-card p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div class="flex items-center gap-4">
-                    <img src="<%= item.productImage || '/images/product_ai_subscription_1796766967755.jpg' %>" alt="<%= item.productName %>" class="w-20 h-16 rounded-lg object-cover shrink-0 bg-[#0b0e1c]">
-                    <div class="space-y-1">
-                        <a href="/products/<%= item.productSlug %>" class="font-bold text-white hover:text-cyan-300">
+                <div class="flex items-center gap-4 min-w-0">
+                    <img src="<%= item.productImage || '/images/product_ai_subscription_1796766967755.jpg' %>" alt="<%= item.productName %>" class="w-20 h-16 rounded-lg object-cover shrink-0 bg-[#0B0D18]" referrerpolicy="no-referrer">
+                    <div class="space-y-1 min-w-0">
+                        <a href="/products/<%= item.productSlug %>" class="block font-bold text-white hover:text-cyan-300 transition truncate">
                             <%= lang === 'en' ? item.productNameEn : item.productName %>
                         </a>
-                        <p class="text-xs text-slate-400">
+                        <p class="text-xs text-slate-400 truncate">
                             <%= lang === 'en' ? item.variantNameEn : item.variantName %> · <span class="font-mono-code"><%= item.sku %></span>
                         </p>
                         <p class="text-xs font-semibold text-cyan-300 tabular-nums">
@@ -35,15 +36,19 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
                     <form method="POST" action="/cart/update" class="flex items-center gap-2">
                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                         <input type="hidden" name="variant_id" value="<%= item.variantId %>">
-                        <input type="number" name="quantity" min="1" max="<%= Math.min(20, item.availableCount || 20) %>" value="<%= item.quantity %>" class="nx-input w-20 text-center tabular-nums" dir="ltr">
-                        <button type="submit" class="nx-btn nx-btn-secondary text-xs"><%= lang === 'en' ? 'Update' : 'بروزرسانی' %></button>
+                        <div data-qty-control class="inline-flex items-center rounded-[0.6rem] border border-white/15 bg-[#0B0D18]">
+                            <button type="button" data-qty-dec aria-label="<%= lang === 'en' ? 'Decrease' : 'کاهش' %>" class="w-9 h-10 grid place-items-center text-slate-300 hover:text-white cursor-pointer">−</button>
+                            <input type="number" name="quantity" min="1" max="<%= Math.min(20, item.availableCount || 20) %>" value="<%= item.quantity %>" class="w-11 bg-transparent text-center text-xs font-bold text-white tabular-nums focus:outline-none" dir="ltr">
+                            <button type="button" data-qty-inc aria-label="<%= lang === 'en' ? 'Increase' : 'افزایش' %>" class="w-9 h-10 grid place-items-center text-slate-300 hover:text-white cursor-pointer">+</button>
+                        </div>
+                        <button type="submit" class="nx-btn nx-btn-secondary text-xs px-3"><%= lang === 'en' ? 'Update' : 'بروزرسانی' %></button>
                     </form>
 
-                    <div class="text-end min-w-[105px]">
+                    <div class="text-end min-w-[96px]">
                         <span class="block text-sm font-bold text-white tabular-nums"><%= formatToman(item.lineTotal) %></span>
                         <span class="text-[11px] text-slate-400"><%= t.toman %></span>
                     </div>
@@ -51,7 +56,7 @@
                     <form method="POST" action="/cart/remove">
                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                         <input type="hidden" name="variant_id" value="<%= item.variantId %>">
-                        <button type="submit" class="nx-btn nx-btn-danger text-xs"><%= lang === 'en' ? 'Remove' : 'حذف' %></button>
+                        <button type="submit" class="nx-btn nx-btn-danger text-xs px-3"><%= lang === 'en' ? 'Remove' : 'حذف' %></button>
                     </form>
                 </div>
             </div>
@@ -63,16 +68,16 @@
 
             <form method="POST" action="/cart/coupon" class="space-y-2">
                 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                <label class="block text-xs text-slate-400"><%= lang === 'en' ? 'Coupon Code (e.g. NEXORA10)' : 'کد تخفیف (مثلاً NEXORA10 یا WELCOME50)' %></label>
+                <label for="cart-coupon" class="block text-xs text-slate-400"><%= lang === 'en' ? 'Coupon Code (e.g. NEXORA10)' : 'کد تخفیف (مثلاً NEXORA10 یا WELCOME50)' %></label>
                 <div class="flex gap-2">
-                    <input type="text" name="code" value="<%= cart.couponCode || '' %>" class="nx-input font-mono-code uppercase" placeholder="NEXORA10" dir="ltr">
+                    <input id="cart-coupon" type="text" name="code" value="<%= cart.couponCode || '' %>" class="nx-input font-mono-code uppercase" placeholder="NEXORA10" dir="ltr">
                     <button type="submit" class="nx-btn nx-btn-secondary text-xs"><%= lang === 'en' ? 'Apply' : 'اعمال' %></button>
                 </div>
             </form>
 
             <% if (cart.coupon) { %>
             <div class="flex items-center justify-between text-xs bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-2 text-emerald-200">
-                <span>کد <span class="font-mono-code font-bold"><%= cart.coupon.code %></span> فعال است</span>
+                <span><%= lang === 'en' ? 'Coupon active:' : 'کد فعال:' %> <span class="font-mono-code font-bold"><%= cart.coupon.code %></span></span>
                 <form method="POST" action="/cart/coupon/remove">
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button type="submit" class="underline hover:text-white cursor-pointer"><%= lang === 'en' ? 'Remove' : 'حذف' %></button>
@@ -91,7 +96,7 @@
                     <span class="tabular-nums">- <%= formatToman(cart.discount) %> <%= t.toman %></span>
                 </div>
                 <% } %>
-                <div class="flex justify-between text-base font-extrabold text-white pt-2 border-t border-white/10">
+                <div class="flex justify-between text-base font-extrabold text-white pt-3 border-t border-white/10">
                     <span><%= lang === 'en' ? 'Total Payable' : 'مبلغ قابل پرداخت' %></span>
                     <span class="tabular-nums text-cyan-300"><%= formatToman(cart.total) %> <%= t.toman %></span>
                 </div>

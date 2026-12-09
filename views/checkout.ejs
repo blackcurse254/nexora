@@ -2,36 +2,46 @@
 <%- include('partials/nav') %>
 
 <main class="nx-container py-10 space-y-8">
-    <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
-        <%= lang === 'en' ? 'Checkout & Gateway Selection' : 'تکمیل اطلاعات و انتخاب درگاه پرداخت' %>
-    </h1>
+    <!-- Checkout Step Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
+            <%= lang === 'en' ? 'Checkout & Gateway Selection' : 'تکمیل اطلاعات و انتخاب درگاه پرداخت' %>
+        </h1>
+        <ol class="flex items-center gap-3 text-xs text-slate-400">
+            <li class="text-slate-300"><a href="/cart" class="hover:text-white">01 · <%= t.cart %></a></li>
+            <span aria-hidden="true">/</span>
+            <li class="text-cyan-300 font-bold">02 · <%= lang === 'en' ? 'Checkout' : 'تسویه و پرداخت' %></li>
+            <span aria-hidden="true">/</span>
+            <li>03 · <%= lang === 'en' ? 'Digital Vault' : 'تحویل دیجیتال' %></li>
+        </ol>
+    </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <form method="POST" action="/checkout" class="lg:col-span-7 nx-panel p-6 sm:p-8 space-y-6">
+        <form method="POST" action="/checkout" data-loading-submit data-loading-label="<%= lang === 'en' ? 'Creating order...' : 'در حال ثبت سفارش...' %>" class="lg:col-span-7 nx-panel p-6 sm:p-8 space-y-6">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <input type="hidden" name="idempotency_key" value="<%= idempotencyKey %>">
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                    <label for="co-name" class="block text-xs font-semibold text-slate-300 mb-1.5">
                         <%= lang === 'en' ? 'Full Name' : 'نام و نام خانوادگی' %>
                     </label>
-                    <input type="text" name="customer_name" required class="nx-input" value="<%= old.customer_name || (user ? user.name : '') %>">
+                    <input id="co-name" type="text" name="customer_name" required class="nx-input" value="<%= old.customer_name || (user ? user.name : '') %>">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                    <label for="co-email" class="block text-xs font-semibold text-slate-300 mb-1.5">
                         <%= lang === 'en' ? 'Delivery Email' : 'ایمیل دریافت اطلاعات سفارش' %>
                     </label>
-                    <input type="email" name="customer_email" required class="nx-input" dir="ltr" value="<%= old.customer_email || (user ? user.email : '') %>">
+                    <input id="co-email" type="email" name="customer_email" required class="nx-input" dir="ltr" value="<%= old.customer_email || (user ? user.email : '') %>">
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                <label for="co-target" class="block text-xs font-semibold text-slate-300 mb-1.5">
                     <%= lang === 'en' ? 'Target Account / Activation Email (if applicable)' : 'ایمیل یا شناسه اکانت مقصد (برای فعال‌سازی اشتراک‌ها)' %>
                 </label>
-                <input type="text" name="target_account" class="nx-input" dir="ltr" placeholder="your-account@example.com" value="<%= old.target_account || (user ? user.email : '') %>">
-                <p class="text-xs text-slate-500 mt-1">
+                <input id="co-target" type="text" name="target_account" class="nx-input" dir="ltr" placeholder="your-account@example.com" value="<%= old.target_account || (user ? user.email : '') %>">
+                <p class="text-xs text-slate-400 mt-1.5">
                     <%= lang === 'en' ? 'For Gift Cards or WireGuard VPNs, delivery unlocks directly inside your order detail page.' : 'برای گیفت‌کارت‌ها و VPN نیازی به رمز عبور اکانت شخصی نیست و کد مستقیم در پنل تحویل داده می‌شود.' %>
                 </p>
             </div>
@@ -42,7 +52,7 @@
                 </p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <% gateways.forEach(function(gw, idx) { %>
-                    <label class="nx-card p-4 cursor-pointer flex items-start gap-3 hover:border-cyan-400/60">
+                    <label class="nx-variant-card p-4 cursor-pointer flex items-start gap-3">
                         <input type="radio" name="gateway" value="<%= gw.code %>" <%= idx === 0 ? 'checked' : '' %> class="mt-1 accent-violet-500">
                         <div>
                             <span class="block text-sm font-bold text-white"><%= gw.name %></span>

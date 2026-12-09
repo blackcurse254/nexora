@@ -1,52 +1,73 @@
-<footer class="border-t border-white/10 bg-[#0b0d19] mt-20">
-    <div class="nx-container py-14 grid grid-cols-1 md:grid-cols-4 gap-10">
-        <div class="md:col-span-2 space-y-4">
-            <div class="flex items-center gap-3">
-                <span class="nx-brand-mark">NX</span>
-                <div>
-                    <p class="font-bold text-lg text-white leading-none"><%= storeSettings.store_name %></p>
-                    <p class="text-xs font-mono-code text-slate-400 mt-1"><%= storeSettings.store_name_en %></p>
-                </div>
-            </div>
+<footer class="border-t border-white/10 bg-[#05060C] mt-20">
+    <div class="nx-container py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
+        <div class="md:col-span-6 space-y-4">
+            <a href="/" class="inline-flex items-center gap-3 text-white no-underline">
+                <span class="nx-brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+                        <defs>
+                            <linearGradient id="nxFootFacet" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#A78BFA"/>
+                                <stop offset="55%" stop-color="#3B82F6"/>
+                                <stop offset="100%" stop-color="#22D3EE"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M16 50V14H24L40 37.5V14H48V50H40L24 26.5V50H16Z" fill="url(#nxFootFacet)"/>
+                        <path d="M16 14H24L40 37.5V50L24 26.5V14H16Z" fill="#FFFFFF" fill-opacity="0.18"/>
+                    </svg>
+                </span>
+                <span>
+                    <span class="block font-bold text-lg text-white leading-none"><%= lang === 'en' ? (storeSettings.store_name_en || 'NEXORA') : storeSettings.store_name %></span>
+                    <span class="block text-[11px] font-mono-code text-slate-400 mt-1 tracking-wider"><%= storeSettings.store_name_en %></span>
+                </span>
+            </a>
             <p class="text-sm text-slate-400 max-w-md leading-relaxed">
                 <% if (lang === 'en') { %>
-                    Premium digital commerce platform built for the Iranian market — AI tools, official subscriptions, encrypted VPN tunnels, and instant gift cards priced transparently in Toman.
+                    Digital commerce engineered for creators, engineers, and gamers — AI subscriptions, secure WireGuard tunnels, and authentic gift cards priced transparently in Iranian Toman.
                 <% } else { %>
-                    پلتفرم تخصصی خرید اشتراک‌های هوش مصنوعی، سرویس‌های توسعه، VPN اختصاصی و گیفت‌کارت‌های معتبر با قیمت‌گذاری شفاف به تومان، تحویل امن دیجیتال و پشتیبانی فنی پاسخگو.
+                    پلتفرم تخصصی خرید ابزارهای هوش مصنوعی، سرویس‌های توسعه، VPN اختصاصی و گیفت‌کارت‌های معتبر با قیمت‌گذاری شفاف به تومان، تحویل رمزنگاری‌شده و پشتیبانی فنی پاسخگو.
                 <% } %>
             </p>
-            <p class="text-xs text-slate-500">
-                <%= lang === 'en' ? 'Support Email:' : 'پشتیبانی ایمیل:' %>
-                <span class="font-mono-code text-slate-300"><%= storeSettings.support_email %></span>
-                · <%= lang === 'en' ? 'Telegram:' : 'تلگرام:' %>
-                <span class="font-mono-code text-slate-300"><%= storeSettings.support_telegram %></span>
-            </p>
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400 pt-1">
+                <span>
+                    <%= lang === 'en' ? 'Support:' : 'ایمیل پشتیبانی:' %>
+                    <span class="font-mono-code text-slate-200"><%= storeSettings.support_email %></span>
+                </span>
+                <span>
+                    <%= lang === 'en' ? 'Telegram:' : 'تلگرام:' %>
+                    <span class="font-mono-code text-slate-200"><%= storeSettings.support_telegram %></span>
+                </span>
+            </div>
         </div>
 
-        <div class="space-y-3">
-            <h3 class="text-sm font-bold text-white"><%= lang === 'en' ? 'Navigation' : 'دسترسی سریع' %></h3>
-            <ul class="space-y-2 text-sm text-slate-400">
+        <div class="md:col-span-3 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                <%= lang === 'en' ? 'Marketplace' : 'دسترسی سریع' %>
+            </h3>
+            <ul class="space-y-2.5 text-sm text-slate-400">
                 <li><a href="/catalog" class="hover:text-white transition"><%= t.navCatalog %></a></li>
-                <li><a href="/catalog?instant=1" class="hover:text-white transition"><%= lang === 'en' ? 'Instant Delivery' : 'محصولات تحویل آنی' %></a></li>
-                <li><a href="/catalog?discount=1" class="hover:text-white transition"><%= lang === 'en' ? 'Special Offers' : 'پیشنهادهای ویژه' %></a></li>
+                <li><a href="/catalog?instant=1" class="hover:text-white transition"><%= lang === 'en' ? 'Instant Vault Items' : 'محصولات تحویل آنی' %></a></li>
+                <li><a href="/catalog?discount=1" class="hover:text-white transition"><%= lang === 'en' ? 'Verified Discounts' : 'تخفیف‌های واقعی' %></a></li>
                 <li><a href="/orders" class="hover:text-white transition"><%= t.navOrders %></a></li>
             </ul>
         </div>
 
-        <div class="space-y-3">
-            <h3 class="text-sm font-bold text-white"><%= lang === 'en' ? 'Customer Portal' : 'خدمات مشتریان' %></h3>
-            <ul class="space-y-2 text-sm text-slate-400">
+        <div class="md:col-span-3 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                <%= lang === 'en' ? 'Account & Help' : 'خدمات مشتریان' %>
+            </h3>
+            <ul class="space-y-2.5 text-sm text-slate-400">
                 <li><a href="/cart" class="hover:text-white transition"><%= t.cart %></a></li>
                 <li><a href="/dashboard" class="hover:text-white transition"><%= t.navAccount %></a></li>
-                <li><a href="/#how-it-works" class="hover:text-white transition"><%= lang === 'en' ? 'How Delivery Works' : 'نحوه خرید و تحویل' %></a></li>
+                <li><a href="/#how-it-works" class="hover:text-white transition"><%= lang === 'en' ? 'How Delivery Works' : 'مراحل خرید و تحویل' %></a></li>
                 <li><a href="/#faq" class="hover:text-white transition"><%= t.navFaq %></a></li>
             </ul>
         </div>
     </div>
+
     <div class="border-t border-white/10 py-5">
         <div class="nx-container flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-            <span>© <%= new Date().getFullYear() %> NEXORA Digital Commerce · <%= lang === 'en' ? 'Currency: Iranian Toman (IRT)' : 'واحد پول: تومان ایران (IRT)' %></span>
-            <span class="font-mono-code">TLS · AES-256-GCM Vault · Sandbox Gateway Ready</span>
+            <span>© <%= new Date().getFullYear() %> NEXORA Digital Commerce · <%= lang === 'en' ? 'Iranian Toman (IRT)' : 'واحد پول: تومان ایران' %></span>
+            <span class="font-mono-code text-slate-400">AES-256-GCM Delivery Vault</span>
         </div>
     </div>
 </footer>

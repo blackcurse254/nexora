@@ -32,36 +32,42 @@ const productJsonLd = [
 <%- include('partials/head', { jsonLd: productJsonLd }) %>
 <%- include('partials/nav') %>
 
-<main class="nx-container py-10 space-y-14">
+<main class="nx-container py-10 space-y-14 pb-24 lg:pb-14">
     <!-- Breadcrumbs -->
-    <nav class="text-xs text-slate-400 flex flex-wrap items-center gap-2">
-        <a href="/" class="hover:text-white"><%= t.navHome %></a>
-        <span>/</span>
-        <a href="/catalog" class="hover:text-white"><%= t.navCatalog %></a>
+    <nav class="text-xs text-slate-400 flex flex-wrap items-center gap-2" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-white transition"><%= t.navHome %></a>
+        <span aria-hidden="true">/</span>
+        <a href="/catalog" class="hover:text-white transition"><%= t.navCatalog %></a>
         <% if (parentCat) { %>
-            <span>/</span>
-            <a href="/catalog?category=<%= encodeURIComponent(parentCat.slug) %>" class="hover:text-white"><%= pick(parentCat, 'name') %></a>
+            <span aria-hidden="true">/</span>
+            <a href="/catalog?category=<%= encodeURIComponent(parentCat.slug) %>" class="hover:text-white transition"><%= pick(parentCat, 'name') %></a>
         <% } %>
         <% if (product.category) { %>
-            <span>/</span>
-            <a href="/catalog?category=<%= encodeURIComponent(product.category.slug) %>" class="hover:text-white"><%= pick(product.category, 'name') %></a>
+            <span aria-hidden="true">/</span>
+            <a href="/catalog?category=<%= encodeURIComponent(product.category.slug) %>" class="hover:text-white transition"><%= pick(product.category, 'name') %></a>
         <% } %>
-        <span>/</span>
+        <span aria-hidden="true">/</span>
         <span class="text-cyan-300"><%= pick(product, 'name') %></span>
     </nav>
 
     <!-- Product Showcase -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <!-- Gallery -->
+        <!-- Gallery + Zoom Lightbox Trigger -->
         <div class="lg:col-span-5 space-y-4">
-            <div class="nx-card overflow-hidden aspect-[4/3] bg-[#0b0e1c]">
-                <img data-gallery-main src="<%= galleryList[0] %>" alt="<%= pick(product, 'name') %>" class="w-full h-full object-cover">
+            <div class="relative nx-card overflow-hidden aspect-[4/3] bg-[#0B0D18] group">
+                <img data-gallery-main src="<%= galleryList[0] %>" alt="<%= pick(product, 'name') %>" class="w-full h-full object-cover" referrerpolicy="no-referrer">
+                <button type="button" data-gallery-zoom aria-label="<%= lang === 'en' ? 'Zoom image' : 'بزرگ‌نمایی تصویر' %>"
+                        class="absolute bottom-3 end-3 w-10 h-10 rounded-lg bg-[#080912]/80 border border-white/15 text-white grid place-items-center hover:border-cyan-400 transition cursor-pointer">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/>
+                    </svg>
+                </button>
             </div>
             <% if (galleryList.length > 1) { %>
             <div class="grid grid-cols-4 gap-3">
-                <% galleryList.forEach(function(imgSrc) { %>
-                <button type="button" data-gallery-thumb data-src="<%= imgSrc %>" class="nx-card overflow-hidden aspect-[4/3] hover:border-cyan-400 cursor-pointer">
-                    <img src="<%= imgSrc %>" alt="<%= pick(product, 'name') %>" class="w-full h-full object-cover">
+                <% galleryList.forEach(function(imgSrc, idx) { %>
+                <button type="button" data-gallery-thumb data-src="<%= imgSrc %>" class="nx-card overflow-hidden aspect-[4/3] hover:border-cyan-400 cursor-pointer <%= idx === 0 ? 'border-cyan-400' : '' %>">
+                    <img src="<%= imgSrc %>" alt="<%= pick(product, 'name') %>" class="w-full h-full object-cover" referrerpolicy="no-referrer">
                 </button>
                 <% }) %>
             </div>
@@ -70,12 +76,12 @@ const productJsonLd = [
 
         <!-- Product Configuration & Purchase Box -->
         <div class="lg:col-span-7 nx-panel p-6 sm:p-8 space-y-6">
-            <div class="space-y-2">
-                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+            <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2.5 text-xs text-slate-400">
                     <span><%= product.category ? pick(product.category, 'name') : '' %></span>
-                    <span>·</span>
+                    <span aria-hidden="true">·</span>
                     <span data-pdp-sku class="font-mono-code text-slate-300"><%= defaultVariant ? defaultVariant.sku : '' %></span>
-                    <span>·</span>
+                    <span aria-hidden="true">·</span>
                     <span data-pdp-delivery class="nx-status-info">
                         <%= defaultVariant && defaultVariant.delivery_mode === 'instant' ? t.instantDelivery : t.manualDelivery %>
                     </span>
@@ -100,7 +106,7 @@ const productJsonLd = [
                         const dLabel = v.delivery_mode === 'instant' ? t.instantDelivery : t.manualDelivery;
                         const sLabel = v.in_stock ? (t.inStock + ' (' + persianDigits(v.stock_count) + ')') : t.outOfStock;
                     %>
-                    <label class="nx-card p-3.5 cursor-pointer flex items-start gap-3 hover:border-violet-400/60">
+                    <label class="nx-variant-card p-3.5 cursor-pointer flex items-start gap-3 <%= idx === 0 ? 'is-selected' : '' %>">
                         <input type="radio"
                                name="selected_variant_radio"
                                value="<%= v.id %>"
@@ -124,8 +130,8 @@ const productJsonLd = [
                 </div>
             </div>
 
-            <!-- Dynamic Price + Add to Cart -->
-            <div class="pt-4 border-t border-white/10 space-y-4">
+            <!-- Dynamic Price + Quantity Stepper + Add to Cart -->
+            <div class="pt-5 border-t border-white/10 space-y-4">
                 <div class="flex flex-wrap items-baseline justify-between gap-4">
                     <div>
                         <span data-pdp-compare class="block text-xs text-slate-500 line-through tabular-nums" style="<%= defaultVariant && defaultVariant.compare_at_price ? '' : 'display:none' %>">
@@ -143,11 +149,13 @@ const productJsonLd = [
                     </span>
                 </div>
 
-                <form method="POST" action="/cart/add" class="flex flex-col sm:flex-row gap-3">
+                <form method="POST" action="/cart/add" data-pdp-form data-loading-submit class="flex flex-col sm:flex-row gap-3">
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <input type="hidden" name="variant_id" data-pdp-variant-input value="<%= defaultVariant ? defaultVariant.id : '' %>">
-                    <div class="w-full sm:w-28">
-                        <input type="number" name="quantity" min="1" max="10" value="1" class="nx-input text-center tabular-nums" dir="ltr">
+                    <div data-qty-control class="inline-flex items-center rounded-[0.65rem] border border-white/15 bg-[#0B0D18] shrink-0">
+                        <button type="button" data-qty-dec aria-label="<%= lang === 'en' ? 'Decrease quantity' : 'کاهش تعداد' %>" class="w-11 h-11 grid place-items-center text-slate-300 hover:text-white cursor-pointer">−</button>
+                        <input type="number" name="quantity" min="1" max="10" value="1" class="w-14 bg-transparent text-center text-white font-bold tabular-nums focus:outline-none" dir="ltr">
+                        <button type="button" data-qty-inc aria-label="<%= lang === 'en' ? 'Increase quantity' : 'افزایش تعداد' %>" class="w-11 h-11 grid place-items-center text-slate-300 hover:text-white cursor-pointer">+</button>
                     </div>
                     <button type="submit" data-pdp-add-btn class="nx-btn nx-btn-primary flex-1" <%= (!defaultVariant || !defaultVariant.in_stock) ? 'disabled' : '' %>>
                         <%= t.addToCart %>
@@ -156,13 +164,16 @@ const productJsonLd = [
             </div>
 
             <!-- Description & Specs -->
-            <div class="pt-4 border-t border-white/10 space-y-3 text-sm text-slate-300 leading-relaxed">
+            <div class="pt-5 border-t border-white/10 space-y-3 text-sm text-slate-300 leading-relaxed">
                 <h2 class="font-bold text-white"><%= lang === 'en' ? 'Technical Details & Guarantees' : 'توضیحات تخصصی و تضمین سرویس' %></h2>
                 <p><%= pick(product, 'description') %></p>
                 <% if (product.specs && product.specs.length) { %>
-                <ul class="space-y-1.5 text-xs text-slate-400 pt-1">
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-400 pt-2">
                     <% product.specs.forEach(function(sp) { %>
-                        <li>• <%= sp %></li>
+                        <li class="flex items-start gap-2">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-cyan-300 shrink-0 mt-0.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span><%= sp %></span>
+                        </li>
                     <% }) %>
                 </ul>
                 <% } %>
@@ -184,5 +195,27 @@ const productJsonLd = [
     </section>
     <% } %>
 </main>
+
+<!-- Compact Sticky Mobile Purchase Bar (<= 60px) -->
+<div data-mobile-buy-bar class="nx-mobile-buy-bar items-center justify-between gap-3">
+    <div class="min-w-0">
+        <span data-mobile-buy-price class="block text-base font-extrabold text-white tabular-nums leading-none">
+            <%= defaultVariant ? formatToman(defaultVariant.retail_price) : '—' %>
+        </span>
+        <span class="text-[11px] text-slate-400"><%= t.toman %></span>
+    </div>
+    <button type="button" data-mobile-buy-btn class="nx-btn nx-btn-primary text-xs px-5" <%= (!defaultVariant || !defaultVariant.in_stock) ? 'disabled' : '' %>>
+        <%= t.addToCart %>
+    </button>
+</div>
+
+<!-- Gallery Lightbox Modal -->
+<div data-lightbox class="nx-lightbox" role="dialog" aria-modal="true" aria-label="<%= lang === 'en' ? 'Product Image Preview' : 'بزرگ‌نمایی تصویر محصول' %>">
+    <button type="button" data-lightbox-close aria-label="<%= lang === 'en' ? 'Close' : 'بستن' %>"
+            class="absolute top-5 end-5 w-11 h-11 rounded-lg bg-[#141829] border border-white/15 text-white grid place-items-center cursor-pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <img data-lightbox-img src="<%= galleryList[0] %>" alt="<%= pick(product, 'name') %>" referrerpolicy="no-referrer">
+</div>
 
 <%- include('partials/footer') %>

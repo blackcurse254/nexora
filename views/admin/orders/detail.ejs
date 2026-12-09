@@ -5,7 +5,7 @@
         <p class="text-xs font-mono-code text-cyan-300"><%= order.order_number %></p>
         <h1 class="text-2xl font-extrabold text-white">مدیریت سفارش و تحویل دیجیتال</h1>
     </div>
-    <a href="/admin/orders" class="px-4 py-2 rounded-lg border border-white/15 text-xs text-slate-300 hover:bg-white/5">بازگشت به سفارش‌ها</a>
+    <a href="/admin/orders" class="admin-btn admin-btn-secondary text-xs">بازگشت به سفارش‌ها</a>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -17,15 +17,15 @@
         <p class="text-slate-300">مبلغ کل: <strong class="text-white tabular-nums"><%= formatToman(order.total_toman) %> تومان</strong></p>
     </div>
 
-    <form method="POST" action="/admin/orders/<%= order.id %>/status" class="admin-card p-5 space-y-3">
+    <form method="POST" action="/admin/orders/<%= order.id %>/status" data-loading-submit class="admin-card p-5 space-y-3">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <h2 class="font-bold text-white text-sm">تغییر وضعیت سفارش</h2>
-        <select name="status" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm">
+        <select name="status" class="admin-select">
             <% ['pending_payment', 'paid', 'processing', 'fulfilled', 'cancelled', 'refunded'].forEach(function(st) { %>
                 <option value="<%= st %>" <%= order.status === st ? 'selected' : '' %>><%= st %></option>
             <% }) %>
         </select>
-        <button type="submit" class="w-full py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold cursor-pointer">
+        <button type="submit" class="admin-btn admin-btn-primary w-full">
             به‌روزرسانی وضعیت (با مدیریت موجودی)
         </button>
     </form>
@@ -58,26 +58,26 @@
         </div>
 
         <% if (item.fulfillment) { %>
-        <form method="POST" action="/admin/fulfillments/<%= item.fulfillment.id %>/deliver" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form method="POST" action="/admin/fulfillments/<%= item.fulfillment.id %>/deliver" data-loading-submit class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <div>
-                <label class="block text-xs text-slate-400 mb-1">کلید لایسنس / کد شارژ</label>
-                <input type="text" name="license_key" value="<%= item.fulfillment.payload?.license_key || '' %>" class="w-full px-3 py-2 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm font-mono-code" dir="ltr">
+                <label class="block text-xs text-slate-400 mb-1.5">کلید لایسنس / کد شارژ</label>
+                <input type="text" name="license_key" value="<%= item.fulfillment.payload?.license_key || '' %>" class="admin-input font-mono-code" dir="ltr">
             </div>
             <div>
-                <label class="block text-xs text-slate-400 mb-1">اکانت / ایمیل فعال‌سازی</label>
-                <input type="text" name="account_email" value="<%= item.fulfillment.payload?.account_email || '' %>" class="w-full px-3 py-2 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm font-mono-code" dir="ltr">
+                <label class="block text-xs text-slate-400 mb-1.5">اکانت / ایمیل فعال‌سازی</label>
+                <input type="text" name="account_email" value="<%= item.fulfillment.payload?.account_email || '' %>" class="admin-input font-mono-code" dir="ltr">
             </div>
             <div class="md:col-span-2">
-                <label class="block text-xs text-slate-400 mb-1">متن فایل کانفیگ (اختیاری)</label>
-                <textarea name="config_text" rows="3" class="w-full px-3 py-2 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-xs font-mono-code" dir="ltr"><%= item.fulfillment.payload?.config_text || '' %></textarea>
+                <label class="block text-xs text-slate-400 mb-1.5">متن فایل کانفیگ (اختیاری)</label>
+                <textarea name="config_text" rows="3" class="admin-textarea text-xs font-mono-code" dir="ltr"><%= item.fulfillment.payload?.config_text || '' %></textarea>
             </div>
             <div class="md:col-span-2">
-                <label class="block text-xs text-slate-400 mb-1">توضیحات راهنمای مشتری</label>
-                <input type="text" name="instructions" value="<%= item.fulfillment.payload?.instructions || '' %>" class="w-full px-3 py-2 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm">
+                <label class="block text-xs text-slate-400 mb-1.5">توضیحات راهنمای مشتری</label>
+                <input type="text" name="instructions" value="<%= item.fulfillment.payload?.instructions || '' %>" class="admin-input">
             </div>
             <div class="md:col-span-2">
-                <button type="submit" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+                <button type="submit" class="admin-btn bg-emerald-600 hover:bg-emerald-500 text-white px-5">
                     ذخیره رمزنگاری‌شده و علامت‌گذاری به‌عنوان تحویل‌شده
                 </button>
             </div>

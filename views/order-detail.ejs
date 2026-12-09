@@ -26,7 +26,7 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="nx-card p-4">
             <span class="block text-xs text-slate-400"><%= lang === 'en' ? 'Order Status' : 'وضعیت سفارش' %></span>
             <span class="block font-bold text-white mt-1 font-mono-code text-sm"><%= order.status %></span>
@@ -58,14 +58,19 @@
             </div>
 
             <% if (item.fulfillment && item.fulfillment.payload) { %>
-                <div class="rounded-xl bg-[#0b0e1c] border border-emerald-500/35 p-4 space-y-3 text-sm">
+                <div class="rounded-xl bg-[#0B0D18] border border-emerald-500/35 p-4 space-y-3 text-sm">
                     <p class="text-xs font-bold text-emerald-300">
                         <%= lang === 'en' ? 'Fulfillment Unlocked (AES-256 Decrypted)' : 'تحویل دیجیتال آماده استفاده (رمزگشایی‌شده برای مالک سفارش)' %>
                     </p>
                     <% if (item.fulfillment.payload.license_key) { %>
                         <div>
-                            <span class="text-xs text-slate-400 block">License / Redeem Code:</span>
-                            <code class="block mt-1 p-2.5 rounded-lg bg-black/50 text-cyan-300 font-mono-code text-sm select-all"><%= item.fulfillment.payload.license_key %></code>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs text-slate-400">License / Redeem Code</span>
+                                <button type="button" data-copy-text="<%= item.fulfillment.payload.license_key %>" class="text-xs text-cyan-300 hover:text-white cursor-pointer">
+                                    <%= lang === 'en' ? 'Copy Code' : 'کپی کد' %>
+                                </button>
+                            </div>
+                            <code class="block p-2.5 rounded-lg bg-black/50 text-cyan-300 font-mono-code text-sm select-all"><%= item.fulfillment.payload.license_key %></code>
                         </div>
                     <% } %>
                     <% if (item.fulfillment.payload.account_email) { %>
@@ -73,8 +78,13 @@
                     <% } %>
                     <% if (item.fulfillment.payload.config_text) { %>
                         <div>
-                            <span class="text-xs text-slate-400 block">WireGuard Config Payload:</span>
-                            <pre class="mt-1 p-3 rounded-lg bg-black/50 text-cyan-300 font-mono-code text-xs overflow-x-auto select-all"><%= item.fulfillment.payload.config_text %></pre>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs text-slate-400">WireGuard Config Payload</span>
+                                <button type="button" data-copy-text="<%= item.fulfillment.payload.config_text %>" class="text-xs text-cyan-300 hover:text-white cursor-pointer">
+                                    <%= lang === 'en' ? 'Copy Config' : 'کپی کانفیگ' %>
+                                </button>
+                            </div>
+                            <pre class="p-3 rounded-lg bg-black/50 text-cyan-300 font-mono-code text-xs overflow-x-auto select-all"><%= item.fulfillment.payload.config_text %></pre>
                         </div>
                     <% } %>
                     <% if (item.fulfillment.payload.instructions) { %>

@@ -1,9 +1,12 @@
 <%- include('../partials/header') %>
 
-<h1 class="text-2xl font-extrabold text-white">مدیریت انبار و تاریخچه موجودی</h1>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <h1 class="text-2xl font-extrabold text-white">مدیریت انبار و تاریخچه موجودی</h1>
+    <input type="search" data-table-filter="#admin-inventory-table" placeholder="جستجو بر اساس محصول یا SKU..." class="admin-input w-64 text-xs">
+</div>
 
 <div class="admin-table-wrap">
-    <table class="admin-table">
+    <table id="admin-inventory-table" class="admin-table">
         <thead>
             <tr>
                 <th>محصول / گونه</th>
@@ -31,9 +34,9 @@
                     <% if (o.inventory_type === 'locally_owned') { %>
                     <form method="POST" action="/admin/inventory/<%= o.id %>/adjust" class="flex flex-wrap items-center gap-2">
                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                        <input type="number" name="adjustment" required placeholder="+5 / -2" class="w-20 px-2 py-1.5 rounded bg-[#0b0e1c] border border-white/15 text-white text-xs" dir="ltr">
-                        <input type="text" name="reason" required placeholder="دلیل تغییر" class="w-36 px-2 py-1.5 rounded bg-[#0b0e1c] border border-white/15 text-white text-xs">
-                        <button type="submit" class="px-3 py-1.5 rounded bg-violet-600 hover:bg-violet-500 text-white text-xs cursor-pointer">ثبت</button>
+                        <input type="number" name="adjustment" required placeholder="+5 / -2" class="admin-input w-20 text-xs min-h-[2rem]" dir="ltr">
+                        <input type="text" name="reason" required placeholder="دلیل تغییر" class="admin-input w-36 text-xs min-h-[2rem]">
+                        <button type="submit" class="admin-btn admin-btn-primary text-xs px-3 min-h-[2rem]">ثبت</button>
                     </form>
                     <% } else { %>
                         <span class="text-xs text-slate-500">مدیریت توسط تأمین‌کننده</span>
@@ -41,6 +44,9 @@
                 </td>
             </tr>
             <% }) %>
+            <tr data-filter-empty style="display:none">
+                <td colspan="7" class="text-center text-slate-400 py-8 text-xs">موردی مطابق جستجوی شما یافت نشد.</td>
+            </tr>
         </tbody>
     </table>
 </div>

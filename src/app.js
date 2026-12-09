@@ -329,7 +329,7 @@ export async function createNexoraApp({
         res.locals.baseUrl = getBaseUrl(req);
         res.locals.canonicalUrl = `${getBaseUrl(req)}${req.path}`;
         res.locals.formatToman = (amt) => formatToman(amt, lang);
-        res.locals.persianDigits = toPersianDigits;
+        res.locals.persianDigits = (val) => (lang === 'en' ? String(val ?? '') : toPersianDigits(val));
         res.locals.storageUrl = getPublicStorageUrl;
 
         req.flashRedirect = (url, { status, errors, old } = {}) => {

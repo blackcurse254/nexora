@@ -3,54 +3,57 @@
 
 <div class="flex items-center justify-between gap-4">
     <h1 class="text-2xl font-extrabold text-white"><%= isEdit ? 'ویرایش محصول: ' + product.name : 'ایجاد محصول جدید' %></h1>
-    <a href="/admin/products" class="px-4 py-2 rounded-lg border border-white/15 text-xs text-slate-300">بازگشت</a>
+    <a href="/admin/products" class="admin-btn admin-btn-secondary text-xs">بازگشت</a>
 </div>
 
-<form method="POST" enctype="multipart/form-data" action="<%= isEdit ? '/admin/products/' + product.id + '?_method=PUT&_csrf=' + encodeURIComponent(csrfToken) : '/admin/products?_csrf=' + encodeURIComponent(csrfToken) %>" class="space-y-6">
+<form method="POST" enctype="multipart/form-data" data-loading-submit action="<%= isEdit ? '/admin/products/' + product.id + '?_method=PUT&_csrf=' + encodeURIComponent(csrfToken) : '/admin/products?_csrf=' + encodeURIComponent(csrfToken) %>" class="space-y-6">
     <div class="admin-card p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-            <label class="block text-xs text-slate-400 mb-1">نام فارسی محصول</label>
-            <input type="text" name="name" required value="<%= old.name || (isEdit ? product.name : '') %>" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm">
+            <label class="block text-xs text-slate-400 mb-1.5">نام فارسی محصول</label>
+            <input type="text" name="name" required value="<%= old.name || (isEdit ? product.name : '') %>" class="admin-input">
         </div>
         <div>
-            <label class="block text-xs text-slate-400 mb-1">نام انگلیسی (اختیاری)</label>
-            <input type="text" name="name_en" value="<%= old.name_en || (isEdit ? (product.name_en || '') : '') %>" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm" dir="ltr">
+            <label class="block text-xs text-slate-400 mb-1.5">نام انگلیسی (اختیاری)</label>
+            <input type="text" name="name_en" value="<%= old.name_en || (isEdit ? (product.name_en || '') : '') %>" class="admin-input" dir="ltr">
         </div>
         <div>
-            <label class="block text-xs text-slate-400 mb-1">شناسه URL (Slug)</label>
-            <input type="text" name="slug" required value="<%= old.slug || (isEdit ? product.slug : '') %>" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm font-mono-code" dir="ltr">
+            <label class="block text-xs text-slate-400 mb-1.5">شناسه URL (Slug)</label>
+            <input type="text" name="slug" required value="<%= old.slug || (isEdit ? product.slug : '') %>" class="admin-input font-mono-code" dir="ltr">
         </div>
         <div>
-            <label class="block text-xs text-slate-400 mb-1">دسته‌بندی</label>
-            <select name="category_id" required class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm">
+            <label class="block text-xs text-slate-400 mb-1.5">دسته‌بندی</label>
+            <select name="category_id" required class="admin-select">
                 <% categories.forEach(function(c) { %>
                     <option value="<%= c.id %>" <%= Number(old.category_id || (isEdit ? product.category_id : 0)) === c.id ? 'selected' : '' %>><%= c.name %></option>
                 <% }) %>
             </select>
         </div>
         <div>
-            <label class="block text-xs text-slate-400 mb-1">وضعیت انتشار</label>
-            <select name="status" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm">
+            <label class="block text-xs text-slate-400 mb-1.5">وضعیت انتشار</label>
+            <select name="status" class="admin-select">
                 <% ['active', 'draft', 'inactive'].forEach(function(st) { %>
                     <option value="<%= st %>" <%= (old.status || (isEdit ? product.status : 'active')) === st ? 'selected' : '' %>><%= st %></option>
                 <% }) %>
             </select>
         </div>
-        <div>
-            <label class="block text-xs text-slate-400 mb-1">تصویر محصول (JPEG/PNG/WebP)</label>
-            <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="w-full px-3 py-2 rounded-lg bg-[#0b0e1c] border border-white/15 text-slate-300 text-xs">
+        <div class="space-y-2">
+            <label class="block text-xs text-slate-400">تصویر محصول (JPEG/PNG/WebP)</label>
+            <div class="flex items-center gap-3">
+                <img id="product-img-preview" src="<%= isEdit && product.image ? product.image : '/images/product_ai_subscription_1796766967755.jpg' %>" alt="" class="w-16 h-12 rounded-lg object-cover border border-white/10 bg-[#0B0D18] shrink-0" referrerpolicy="no-referrer">
+                <input type="file" name="image" accept="image/jpeg,image/png,image/webp" data-image-preview-input="#product-img-preview" class="admin-input text-xs py-1.5">
+            </div>
         </div>
         <div class="md:col-span-2">
-            <label class="block text-xs text-slate-400 mb-1">توضیح کوتاه</label>
-            <input type="text" name="short_description" value="<%= old.short_description || (isEdit ? (product.short_description || '') : '') %>" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm">
+            <label class="block text-xs text-slate-400 mb-1.5">توضیح کوتاه</label>
+            <input type="text" name="short_description" value="<%= old.short_description || (isEdit ? (product.short_description || '') : '') %>" class="admin-input">
         </div>
         <div class="md:col-span-2">
-            <label class="block text-xs text-slate-400 mb-1">توضیحات کامل</label>
-            <textarea name="description" rows="3" class="w-full px-3 py-2.5 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-sm"><%= old.description || (isEdit ? (product.description || '') : '') %></textarea>
+            <label class="block text-xs text-slate-400 mb-1.5">توضیحات کامل</label>
+            <textarea name="description" rows="3" class="admin-textarea"><%= old.description || (isEdit ? (product.description || '') : '') %></textarea>
         </div>
         <div class="flex flex-wrap gap-6 text-sm text-slate-300 md:col-span-2">
-            <label class="flex items-center gap-2"><input type="checkbox" name="is_featured" value="1" <%= (isEdit && product.is_featured) ? 'checked' : '' %> class="accent-violet-500"> محصول منتخب (Featured)</label>
-            <label class="flex items-center gap-2"><input type="checkbox" name="is_new_arrival" value="1" <%= (isEdit && product.is_new_arrival) ? 'checked' : '' %> class="accent-violet-500"> جدیدترین محصول</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="is_featured" value="1" <%= (isEdit && product.is_featured) ? 'checked' : '' %> class="accent-violet-500"> محصول منتخب (Featured)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="is_new_arrival" value="1" <%= (isEdit && product.is_new_arrival) ? 'checked' : '' %> class="accent-violet-500"> جدیدترین محصول</label>
         </div>
     </div>
 
@@ -58,13 +61,13 @@
     <div class="admin-card p-6 space-y-4">
         <h2 class="text-base font-bold text-white">گونه‌های فعلی محصول</h2>
         <% product.variants.forEach(function(v, idx) { %>
-        <div class="grid grid-cols-1 md:grid-cols-6 gap-3 p-3 rounded-lg bg-[#0b0e1c] border border-white/10">
+        <div class="grid grid-cols-1 md:grid-cols-6 gap-3 p-3 rounded-lg bg-[#0B0D18] border border-white/10">
             <input type="hidden" name="variants[<%= idx %>][id]" value="<%= v.id %>">
-            <input type="text" name="variants[<%= idx %>][name]" value="<%= v.name %>" placeholder="نام گونه" class="px-2.5 py-2 rounded bg-[#15192B] border border-white/10 text-white text-xs md:col-span-2">
-            <input type="text" name="variants[<%= idx %>][sku]" value="<%= v.sku %>" placeholder="SKU" class="px-2.5 py-2 rounded bg-[#15192B] border border-white/10 text-white text-xs font-mono-code" dir="ltr">
-            <input type="text" name="variants[<%= idx %>][retail_price]" value="<%= v.retail_price %>" placeholder="قیمت تومان" class="px-2.5 py-2 rounded bg-[#15192B] border border-white/10 text-white text-xs" dir="ltr">
-            <input type="text" name="variants[<%= idx %>][compare_at_price]" value="<%= v.compare_at_price || '' %>" placeholder="قیمت قبل تخفیف" class="px-2.5 py-2 rounded bg-[#15192B] border border-white/10 text-white text-xs" dir="ltr">
-            <select name="variants[<%= idx %>][delivery_mode]" class="px-2.5 py-2 rounded bg-[#15192B] border border-white/10 text-white text-xs">
+            <input type="text" name="variants[<%= idx %>][name]" value="<%= v.name %>" placeholder="نام گونه" class="admin-input text-xs md:col-span-2">
+            <input type="text" name="variants[<%= idx %>][sku]" value="<%= v.sku %>" placeholder="SKU" class="admin-input text-xs font-mono-code" dir="ltr">
+            <input type="text" name="variants[<%= idx %>][retail_price]" value="<%= v.retail_price %>" placeholder="قیمت تومان" class="admin-input text-xs" dir="ltr">
+            <input type="text" name="variants[<%= idx %>][compare_at_price]" value="<%= v.compare_at_price || '' %>" placeholder="قیمت قبل تخفیف" class="admin-input text-xs" dir="ltr">
+            <select name="variants[<%= idx %>][delivery_mode]" class="admin-select text-xs">
                 <option value="instant" <%= v.delivery_mode === 'instant' ? 'selected' : '' %>>تحویل آنی</option>
                 <option value="manual" <%= v.delivery_mode !== 'instant' ? 'selected' : '' %>>تحویل دستی</option>
             </select>
@@ -76,18 +79,18 @@
     <div class="admin-card p-6 space-y-3">
         <h2 class="text-base font-bold text-white">افزودن گونه جدید (اختیاری)</h2>
         <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
-            <input type="text" name="new_variant[name]" placeholder="نام پلن (مثلاً یک‌ماهه)" class="px-3 py-2 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-xs">
-            <input type="text" name="new_variant[sku]" placeholder="SKU یکتا" class="px-3 py-2 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-xs font-mono-code" dir="ltr">
-            <input type="text" name="new_variant[retail_price]" placeholder="قیمت فروش (تومان)" class="px-3 py-2 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-xs" dir="ltr">
-            <input type="text" name="new_variant[compare_at_price]" placeholder="قیمت خط‌خورده (اختیاری)" class="px-3 py-2 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-xs" dir="ltr">
-            <select name="new_variant[delivery_mode]" class="px-3 py-2 rounded-lg bg-[#0b0e1c] border border-white/15 text-white text-xs">
+            <input type="text" name="new_variant[name]" placeholder="نام پلن (مثلاً یک‌ماهه)" class="admin-input text-xs">
+            <input type="text" name="new_variant[sku]" placeholder="SKU یکتا" class="admin-input text-xs font-mono-code" dir="ltr">
+            <input type="text" name="new_variant[retail_price]" placeholder="قیمت فروش (تومان)" class="admin-input text-xs" dir="ltr">
+            <input type="text" name="new_variant[compare_at_price]" placeholder="قیمت خط‌خورده (اختیاری)" class="admin-input text-xs" dir="ltr">
+            <select name="new_variant[delivery_mode]" class="admin-select text-xs">
                 <option value="instant">تحویل آنی</option>
                 <option value="manual">تحویل دستی</option>
             </select>
         </div>
     </div>
 
-    <button type="submit" class="px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold cursor-pointer">
+    <button type="submit" class="admin-btn admin-btn-primary px-6 py-3">
         <%= isEdit ? 'ذخیره تغییرات محصول' : 'ثبت محصول' %>
     </button>
 </form>

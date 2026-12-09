@@ -4,9 +4,7 @@
 <main class="nx-container py-14 max-w-md">
     <div class="nx-panel p-7 sm:p-8 space-y-6">
         <div class="space-y-1.5">
-            <span class="inline-block text-[11px] font-mono-code px-2.5 py-1 rounded-md bg-violet-500/15 border border-violet-500/35 text-violet-300">
-                ONE-TIME ADMIN PROVISIONING
-            </span>
+            <p class="text-[11px] font-mono-code text-violet-300 uppercase tracking-wider">ONE-TIME ADMIN PROVISIONING</p>
             <h1 class="text-2xl font-extrabold text-white">
                 <%= lang === 'en' ? 'Initialize Store Administrator' : 'راه‌اندازی مدیر اولیه نکسورا' %>
             </h1>
@@ -17,28 +15,38 @@
             </p>
         </div>
 
-        <form method="POST" action="/admin/bootstrap" class="space-y-4">
+        <form method="POST" action="/admin/bootstrap" data-loading-submit class="space-y-4">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5"><%= lang === 'en' ? 'Full Name' : 'نام مدیر' %></label>
-                <input type="text" name="name" required value="<%= old.name || '' %>" class="nx-input">
+                <label for="boot-name" class="block text-xs font-semibold text-slate-300 mb-1.5"><%= lang === 'en' ? 'Full Name' : 'نام مدیر' %></label>
+                <input id="boot-name" type="text" name="name" required value="<%= old.name || '' %>" class="nx-input">
             </div>
             <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5"><%= lang === 'en' ? 'Admin Email' : 'ایمیل مدیر' %></label>
-                <input type="email" name="email" required value="<%= old.email || '' %>" class="nx-input" dir="ltr" placeholder="admin@yourdomain.com">
+                <label for="boot-email" class="block text-xs font-semibold text-slate-300 mb-1.5"><%= lang === 'en' ? 'Admin Email' : 'ایمیل مدیر' %></label>
+                <input id="boot-email" type="email" name="email" required value="<%= old.email || '' %>" class="nx-input" dir="ltr" placeholder="admin@yourdomain.com">
             </div>
             <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5"><%= lang === 'en' ? 'Password (min 10 chars)' : 'رمز عبور قوی (حداقل ۱۰ کاراکتر)' %></label>
-                <input type="password" name="password" required minlength="10" class="nx-input" dir="ltr">
+                <label for="boot-pass" class="block text-xs font-semibold text-slate-300 mb-1.5"><%= lang === 'en' ? 'Password (min 10 chars)' : 'رمز عبور قوی (حداقل ۱۰ کاراکتر)' %></label>
+                <div class="nx-password-wrap">
+                    <input id="boot-pass" type="password" name="password" required minlength="10" class="nx-input" dir="ltr">
+                    <button type="button" data-password-toggle aria-pressed="false" aria-label="<%= lang === 'en' ? 'Toggle password visibility' : 'نمایش یا مخفی کردن رمز' %>" class="nx-password-toggle">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
             </div>
             <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5"><%= lang === 'en' ? 'Confirm Password' : 'تکرار رمز عبور' %></label>
-                <input type="password" name="password_confirmation" required minlength="10" class="nx-input" dir="ltr">
+                <label for="boot-pass-conf" class="block text-xs font-semibold text-slate-300 mb-1.5"><%= lang === 'en' ? 'Confirm Password' : 'تکرار رمز عبور' %></label>
+                <div class="nx-password-wrap">
+                    <input id="boot-pass-conf" type="password" name="password_confirmation" required minlength="10" class="nx-input" dir="ltr">
+                    <button type="button" data-password-toggle aria-pressed="false" aria-label="<%= lang === 'en' ? 'Toggle password visibility' : 'نمایش یا مخفی کردن رمز' %>" class="nx-password-toggle">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
             </div>
             <% if (requiresToken) { %>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1.5"><%= lang === 'en' ? 'Bootstrap Provisioning Token' : 'توکن امنیتی راه‌اندازی (ADMIN_BOOTSTRAP_TOKEN)' %></label>
-                    <input type="password" name="bootstrap_token" required class="nx-input font-mono-code" dir="ltr">
+                    <label for="boot-token" class="block text-xs font-semibold text-slate-300 mb-1.5"><%= lang === 'en' ? 'Bootstrap Provisioning Token' : 'توکن امنیتی راه‌اندازی (ADMIN_BOOTSTRAP_TOKEN)' %></label>
+                    <input id="boot-token" type="password" name="bootstrap_token" required class="nx-input font-mono-code" dir="ltr">
                 </div>
             <% } %>
             <button type="submit" class="nx-btn nx-btn-primary w-full">

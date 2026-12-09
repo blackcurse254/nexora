@@ -1,12 +1,15 @@
 <%- include('../partials/header') %>
 
-<div class="flex items-center justify-between gap-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <h1 class="text-2xl font-extrabold text-white">پیشنهادهای تأمین‌کنندگان و قیمت تمام‌شده</h1>
-    <a href="/admin/supplier-offers/create" class="px-4 py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">+ پیشنهاد جدید</a>
+    <div class="flex flex-wrap items-center gap-3">
+        <input type="search" data-table-filter="#admin-offers-table" placeholder="جستجو در پیشنهادها..." class="admin-input w-56 text-xs">
+        <a href="/admin/supplier-offers/create" class="admin-btn admin-btn-primary">+ پیشنهاد جدید</a>
+    </div>
 </div>
 
 <div class="admin-table-wrap">
-    <table class="admin-table">
+    <table id="admin-offers-table" class="admin-table">
         <thead>
             <tr>
                 <th>محصول / گونه</th>
@@ -32,15 +35,18 @@
                 <td class="font-mono-code text-xs <%= o.status === 'active' ? 'text-emerald-400' : 'text-rose-400' %>"><%= o.status %></td>
                 <td>
                     <div class="flex items-center gap-2">
-                        <a href="/admin/supplier-offers/<%= o.id %>/edit" class="px-3 py-1 rounded border border-white/15 text-xs text-slate-200 hover:bg-white/5">ویرایش</a>
-                        <form method="POST" action="/admin/supplier-offers/<%= o.id %>?_method=DELETE">
+                        <a href="/admin/supplier-offers/<%= o.id %>/edit" class="admin-btn admin-btn-secondary text-xs px-3 min-h-[2rem]">ویرایش</a>
+                        <form method="POST" action="/admin/supplier-offers/<%= o.id %>?_method=DELETE" data-confirm-form="آیا از غیرفعال کردن این پیشنهاد تأمین مطمئن هستید؟">
                             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                            <button type="submit" class="px-3 py-1 rounded bg-rose-500/15 text-rose-200 text-xs cursor-pointer">غیرفعال</button>
+                            <button type="submit" class="admin-btn admin-btn-danger text-xs px-3 min-h-[2rem]">غیرفعال</button>
                         </form>
                     </div>
                 </td>
             </tr>
             <% }) %>
+            <tr data-filter-empty style="display:none">
+                <td colspan="7" class="text-center text-slate-400 py-8 text-xs">موردی مطابق جستجوی شما یافت نشد.</td>
+            </tr>
         </tbody>
     </table>
 </div>

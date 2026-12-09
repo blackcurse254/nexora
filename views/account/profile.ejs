@@ -8,20 +8,20 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <form method="POST" action="/account/profile" class="nx-panel p-6 space-y-4">
+        <form method="POST" action="/account/profile" data-loading-submit class="nx-panel p-6 space-y-4">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <h2 class="text-base font-bold text-white"><%= lang === 'en' ? 'Account Details' : 'مشخصات فردی' %></h2>
             <div>
-                <label class="block text-xs text-slate-400 mb-1"><%= lang === 'en' ? 'Name' : 'نام نمایشی' %></label>
-                <input type="text" name="name" required value="<%= user.name %>" class="nx-input">
+                <label for="prof-name" class="block text-xs text-slate-400 mb-1.5"><%= lang === 'en' ? 'Name' : 'نام نمایشی' %></label>
+                <input id="prof-name" type="text" name="name" required value="<%= user.name %>" class="nx-input">
             </div>
             <div>
-                <label class="block text-xs text-slate-400 mb-1"><%= lang === 'en' ? 'Phone' : 'شماره تماس' %></label>
-                <input type="text" name="phone" value="<%= user.phone || '' %>" class="nx-input" dir="ltr" placeholder="09120000000">
+                <label for="prof-phone" class="block text-xs text-slate-400 mb-1.5"><%= lang === 'en' ? 'Phone' : 'شماره تماس' %></label>
+                <input id="prof-phone" type="text" name="phone" value="<%= user.phone || '' %>" class="nx-input" dir="ltr" placeholder="09120000000">
             </div>
             <div>
-                <label class="block text-xs text-slate-400 mb-1"><%= lang === 'en' ? 'Language' : 'زبان پیش‌فرض' %></label>
-                <select name="preferred_locale" class="nx-select">
+                <label for="prof-locale" class="block text-xs text-slate-400 mb-1.5"><%= lang === 'en' ? 'Language' : 'زبان پیش‌فرض' %></label>
+                <select id="prof-locale" name="preferred_locale" class="nx-select">
                     <option value="fa" <%= user.preferred_locale !== 'en' ? 'selected' : '' %>>فارسی (RTL)</option>
                     <option value="en" <%= user.preferred_locale === 'en' ? 'selected' : '' %>>English (LTR)</option>
                 </select>
@@ -29,20 +29,35 @@
             <button type="submit" class="nx-btn nx-btn-primary w-full text-xs"><%= lang === 'en' ? 'Save Profile' : 'ذخیره تغییرات' %></button>
         </form>
 
-        <form method="POST" action="/account/password" class="nx-panel p-6 space-y-4">
+        <form method="POST" action="/account/password" data-loading-submit class="nx-panel p-6 space-y-4">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <h2 class="text-base font-bold text-white"><%= lang === 'en' ? 'Change Password' : 'تغییر رمز عبور' %></h2>
             <div>
-                <label class="block text-xs text-slate-400 mb-1"><%= lang === 'en' ? 'Current Password' : 'رمز عبور فعلی' %></label>
-                <input type="password" name="current_password" required class="nx-input" dir="ltr">
+                <label for="cur-pass" class="block text-xs text-slate-400 mb-1.5"><%= lang === 'en' ? 'Current Password' : 'رمز عبور فعلی' %></label>
+                <div class="nx-password-wrap">
+                    <input id="cur-pass" type="password" name="current_password" required class="nx-input" dir="ltr">
+                    <button type="button" data-password-toggle aria-pressed="false" aria-label="<%= lang === 'en' ? 'Toggle password visibility' : 'نمایش رمز' %>" class="nx-password-toggle">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
             </div>
             <div>
-                <label class="block text-xs text-slate-400 mb-1"><%= lang === 'en' ? 'New Password (min 8)' : 'رمز عبور جدید (حداقل ۸ کاراکتر)' %></label>
-                <input type="password" name="new_password" required minlength="8" class="nx-input" dir="ltr">
+                <label for="new-pass" class="block text-xs text-slate-400 mb-1.5"><%= lang === 'en' ? 'New Password (min 8)' : 'رمز عبور جدید (حداقل ۸ کاراکتر)' %></label>
+                <div class="nx-password-wrap">
+                    <input id="new-pass" type="password" name="new_password" required minlength="8" class="nx-input" dir="ltr">
+                    <button type="button" data-password-toggle aria-pressed="false" aria-label="<%= lang === 'en' ? 'Toggle password visibility' : 'نمایش رمز' %>" class="nx-password-toggle">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
             </div>
             <div>
-                <label class="block text-xs text-slate-400 mb-1"><%= lang === 'en' ? 'Confirm Password' : 'تکرار رمز عبور جدید' %></label>
-                <input type="password" name="confirm_password" required minlength="8" class="nx-input" dir="ltr">
+                <label for="conf-pass" class="block text-xs text-slate-400 mb-1.5"><%= lang === 'en' ? 'Confirm Password' : 'تکرار رمز عبور جدید' %></label>
+                <div class="nx-password-wrap">
+                    <input id="conf-pass" type="password" name="confirm_password" required minlength="8" class="nx-input" dir="ltr">
+                    <button type="button" data-password-toggle aria-pressed="false" aria-label="<%= lang === 'en' ? 'Toggle password visibility' : 'نمایش رمز' %>" class="nx-password-toggle">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
             </div>
             <button type="submit" class="nx-btn nx-btn-secondary w-full text-xs"><%= lang === 'en' ? 'Update Password' : 'به‌روزرسانی رمز عبور' %></button>
         </form>

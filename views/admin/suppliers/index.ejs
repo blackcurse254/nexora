@@ -1,8 +1,8 @@
 <%- include('../partials/header') %>
 
-<div class="flex items-center justify-between gap-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <h1 class="text-2xl font-extrabold text-white">مدیریت تأمین‌کنندگان (TUNVN / Birgen)</h1>
-    <a href="/admin/suppliers/create" class="px-4 py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">+ تأمین‌کننده جدید</a>
+    <a href="/admin/suppliers/create" class="admin-btn admin-btn-primary">+ تأمین‌کننده جدید</a>
 </div>
 
 <div class="admin-table-wrap">
@@ -32,14 +32,14 @@
                 <td class="font-mono-code text-xs <%= s.status === 'active' ? 'text-emerald-400' : 'text-rose-400' %>"><%= s.status %></td>
                 <td>
                     <div class="flex items-center gap-2">
-                        <a href="/admin/suppliers/<%= s.id %>/edit" class="px-3 py-1 rounded border border-white/15 text-xs text-slate-200 hover:bg-white/5">ویرایش</a>
+                        <a href="/admin/suppliers/<%= s.id %>/edit" class="admin-btn admin-btn-secondary text-xs px-3 min-h-[2rem]">ویرایش</a>
                         <form method="POST" action="/admin/suppliers/<%= s.id %>/sync">
                             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                            <button type="submit" class="px-3 py-1 rounded bg-cyan-500/15 text-cyan-200 text-xs cursor-pointer">همگام‌سازی موجودی</button>
+                            <button type="submit" class="admin-btn admin-btn-secondary text-xs px-3 min-h-[2rem] text-cyan-300">همگام‌سازی موجودی</button>
                         </form>
-                        <form method="POST" action="/admin/suppliers/<%= s.id %>?_method=DELETE">
+                        <form method="POST" action="/admin/suppliers/<%= s.id %>?_method=DELETE" data-confirm-form="آیا از غیرفعال کردن تأمین‌کننده «<%= s.name %>» مطمئن هستید؟">
                             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                            <button type="submit" class="px-3 py-1 rounded bg-rose-500/15 text-rose-200 text-xs cursor-pointer">غیرفعال</button>
+                            <button type="submit" class="admin-btn admin-btn-danger text-xs px-3 min-h-[2rem]">غیرفعال</button>
                         </form>
                     </div>
                 </td>

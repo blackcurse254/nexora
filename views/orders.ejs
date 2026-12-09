@@ -3,6 +3,7 @@
 
 <main class="nx-container py-10 space-y-10 max-w-4xl">
     <div class="space-y-2">
+        <p class="text-xs font-mono-code text-cyan-300 uppercase tracking-wider">ORDER LOOKUP</p>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
             <%= lang === 'en' ? 'Order Tracking & Digital Vault' : 'پیگیری سفارش و دریافت اطلاعات دیجیتال' %>
         </h1>
@@ -13,12 +14,12 @@
 
     <form method="GET" action="/orders" class="nx-panel p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
         <div>
-            <label class="block text-xs text-slate-300 mb-1.5"><%= lang === 'en' ? 'Order Number' : 'شماره سفارش' %></label>
-            <input type="text" name="order_number" required value="<%= queryOrder || '' %>" placeholder="NX-2026-1001" class="nx-input font-mono-code" dir="ltr">
+            <label for="ord-num" class="block text-xs text-slate-300 mb-1.5"><%= lang === 'en' ? 'Order Number' : 'شماره سفارش' %></label>
+            <input id="ord-num" type="text" name="order_number" required value="<%= queryOrder || '' %>" placeholder="NX-2026-1001" class="nx-input font-mono-code" dir="ltr">
         </div>
         <div>
-            <label class="block text-xs text-slate-300 mb-1.5"><%= lang === 'en' ? 'Email' : 'ایمیل خریدار' %></label>
-            <input type="email" name="email" required value="<%= queryEmail || '' %>" placeholder="you@example.com" class="nx-input" dir="ltr">
+            <label for="ord-email" class="block text-xs text-slate-300 mb-1.5"><%= lang === 'en' ? 'Email' : 'ایمیل خریدار' %></label>
+            <input id="ord-email" type="email" name="email" required value="<%= queryEmail || '' %>" placeholder="you@example.com" class="nx-input" dir="ltr">
         </div>
         <button type="submit" class="nx-btn nx-btn-primary">
             <%= lang === 'en' ? 'Track Order' : 'جستجوی سفارش' %>
@@ -26,7 +27,7 @@
     </form>
 
     <% if (searched && !matchedOrder) { %>
-        <div class="rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-sm text-amber-200">
+        <div role="status" class="rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-sm text-amber-200">
             <%= lang === 'en' ? 'No matching order was found for that order code and email.' : 'سفارشی با این شماره و ایمیل یافت نشد.' %>
         </div>
     <% } %>
@@ -38,9 +39,10 @@
             <% userOrders.forEach(function(ord) { %>
             <div class="nx-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="space-y-1">
-                    <div class="flex items-center gap-3 text-sm">
+                    <div class="flex flex-wrap items-center gap-2.5 text-sm">
                         <span class="font-mono-code font-bold text-white"><%= ord.order_number %></span>
-                        <span class="text-xs text-cyan-300"><%= ord.status %></span>
+                        <span aria-hidden="true" class="text-slate-600">·</span>
+                        <span class="text-xs text-cyan-300 font-mono-code"><%= ord.status %></span>
                     </div>
                     <p class="text-xs text-slate-400">
                         <%= ord.items.map(i => i.product_name_snapshot).join(' · ') %>

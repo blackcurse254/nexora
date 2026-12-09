@@ -1,4 +1,7 @@
 <%- include('../partials/header') %>
+<%
+const maxRev = Math.max(1, ...(supplierSummary || []).map(s => Number(s.gross_revenue_toman || 0)));
+%>
 
 <h1 class="text-2xl font-extrabold text-white">گزارش‌های فروش، تأمین و عملکرد</h1>
 
@@ -29,16 +32,25 @@
                 <th>امتیاز اطمینان</th>
                 <th>اقلام فروخته‌شده</th>
                 <th>فروش ناخالص تومانی</th>
+                <th>سهم نسبی</th>
             </tr>
         </thead>
         <tbody>
-            <% supplierSummary.forEach(function(s) { %>
+            <% supplierSummary.forEach(function(s) {
+                const sharePct = Math.max(4, Math.round((Number(s.gross_revenue_toman || 0) / maxRev) * 100));
+            %>
             <tr>
                 <td class="font-bold text-white"><%= s.name %></td>
                 <td class="font-mono-code text-xs text-cyan-300"><%= s.code %></td>
                 <td class="tabular-nums text-emerald-400"><%= s.reliability_score ?? 100 %>%</td>
                 <td class="tabular-nums text-white"><%= persianDigits(s.items_sold) %></td>
                 <td class="tabular-nums font-bold text-white"><%= formatToman(s.gross_revenue_toman) %> تومان</td>
+                <td class="w-40">
+                    <svg width="100%" height="6" viewBox="0 0 100 6" preserveAspectRatio="none" class="rounded-full overflow-hidden" aria-hidden="true">
+                        <rect x="0" y="0" width="100" height="6" fill="rgba(148,163,184,0.12)"/>
+                        <rect x="0" y="0" width="<%= sharePct %>" height="6" fill="#22D3EE"/>
+                    </svg>
+                </td>
             </tr>
             <% }) %>
         </tbody>

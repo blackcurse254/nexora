@@ -1,18 +1,21 @@
 <%- include('../partials/header') %>
 
-<div class="flex flex-wrap items-center justify-between gap-4">
-    <h1 class="text-2xl font-extrabold text-white">مدیریت سفارش‌ها</h1>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-2xl font-extrabold text-white">مدیریت سفارش‌ها</h1>
+        <input type="search" data-table-filter="#admin-orders-table" placeholder="جستجو شماره یا ایمیل..." class="admin-input w-56 text-xs">
+    </div>
     <div class="flex flex-wrap gap-2 text-xs">
-        <a href="/admin/orders" class="px-3 py-1.5 rounded-lg border border-white/15 <%= !statusFilter ? 'bg-violet-600 text-white' : 'text-slate-300' %>">همه</a>
-        <a href="/admin/orders?status=pending_payment" class="px-3 py-1.5 rounded-lg border border-white/15 <%= statusFilter === 'pending_payment' ? 'bg-violet-600 text-white' : 'text-slate-300' %>">در انتظار پرداخت</a>
-        <a href="/admin/orders?status=processing" class="px-3 py-1.5 rounded-lg border border-white/15 <%= statusFilter === 'processing' ? 'bg-violet-600 text-white' : 'text-slate-300' %>">در حال پردازش</a>
-        <a href="/admin/orders?status=fulfilled" class="px-3 py-1.5 rounded-lg border border-white/15 <%= statusFilter === 'fulfilled' ? 'bg-violet-600 text-white' : 'text-slate-300' %>">تکمیل‌شده</a>
-        <a href="/admin/orders?status=cancelled" class="px-3 py-1.5 rounded-lg border border-white/15 <%= statusFilter === 'cancelled' ? 'bg-violet-600 text-white' : 'text-slate-300' %>">لغوشده</a>
+        <a href="/admin/orders" class="admin-btn min-h-[2.1rem] px-3 <%= !statusFilter ? 'admin-btn-primary' : 'admin-btn-secondary' %>">همه</a>
+        <a href="/admin/orders?status=pending_payment" class="admin-btn min-h-[2.1rem] px-3 <%= statusFilter === 'pending_payment' ? 'admin-btn-primary' : 'admin-btn-secondary' %>">در انتظار پرداخت</a>
+        <a href="/admin/orders?status=processing" class="admin-btn min-h-[2.1rem] px-3 <%= statusFilter === 'processing' ? 'admin-btn-primary' : 'admin-btn-secondary' %>">در حال پردازش</a>
+        <a href="/admin/orders?status=fulfilled" class="admin-btn min-h-[2.1rem] px-3 <%= statusFilter === 'fulfilled' ? 'admin-btn-primary' : 'admin-btn-secondary' %>">تکمیل‌شده</a>
+        <a href="/admin/orders?status=cancelled" class="admin-btn min-h-[2.1rem] px-3 <%= statusFilter === 'cancelled' ? 'admin-btn-primary' : 'admin-btn-secondary' %>">لغوشده</a>
     </div>
 </div>
 
 <div class="admin-table-wrap">
-    <table class="admin-table">
+    <table id="admin-orders-table" class="admin-table">
         <thead>
             <tr>
                 <th>شماره</th>
@@ -39,10 +42,13 @@
                 <td class="font-mono-code text-xs text-slate-300"><%= ord.payment_status %></td>
                 <td class="tabular-nums font-bold text-white"><%= formatToman(ord.total_toman) %> تومان</td>
                 <td>
-                    <a href="/admin/orders/<%= ord.id %>" class="px-3 py-1.5 rounded-lg bg-violet-600/25 border border-violet-500/40 text-xs text-violet-200 hover:bg-violet-600/40">مدیریت</a>
+                    <a href="/admin/orders/<%= ord.id %>" class="admin-btn admin-btn-secondary text-xs px-3 min-h-[2rem] text-violet-300">مدیریت</a>
                 </td>
             </tr>
             <% }) %>
+            <tr data-filter-empty style="display:none">
+                <td colspan="7" class="text-center text-slate-400 py-8 text-xs">سفارشی مطابق جستجوی شما یافت نشد.</td>
+            </tr>
         </tbody>
     </table>
 </div>

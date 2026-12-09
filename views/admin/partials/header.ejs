@@ -12,48 +12,121 @@
 </head>
 <body class="nexora-admin">
 <div class="admin-shell">
-    <aside class="admin-sidebar">
+    <div data-admin-backdrop class="admin-sidebar-backdrop"></div>
+
+    <aside data-admin-sidebar class="admin-sidebar">
         <div class="flex items-center justify-between gap-2 px-2">
             <a href="/admin" class="flex items-center gap-2.5 text-white no-underline">
-                <span class="w-9 h-9 rounded-lg bg-gradient-to-br from-violet-500 to-blue-500 grid place-items-center font-extrabold text-sm">NX</span>
+                <span class="w-9 h-9 rounded-lg bg-gradient-to-br from-[#161B33] to-[#090B15] border border-violet-500/45 grid place-items-center shrink-0 shadow-lg shadow-violet-500/20" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 64 64" fill="none">
+                        <defs>
+                            <linearGradient id="nxAdmFacet" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#A78BFA"/>
+                                <stop offset="55%" stop-color="#3B82F6"/>
+                                <stop offset="100%" stop-color="#22D3EE"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M16 50V14H24L40 37.5V14H48V50H40L24 26.5V50H16Z" fill="url(#nxAdmFacet)"/>
+                        <path d="M16 14H24L40 37.5V50L24 26.5V14H16Z" fill="#FFFFFF" fill-opacity="0.18"/>
+                    </svg>
+                </span>
                 <span>
-                    <span class="block font-extrabold text-sm leading-none">نکسورا مدیریت</span>
+                    <span class="block font-extrabold text-sm leading-none whitespace-nowrap">نکسورا مدیریت</span>
                     <span class="block text-[10px] font-mono-code text-slate-400 mt-1">ADMIN CONSOLE</span>
                 </span>
             </a>
-            <a href="/" class="text-xs text-cyan-300 hover:underline">فروشگاه</a>
+            <a href="/" class="text-xs text-cyan-300 hover:text-white transition">فروشگاه</a>
         </div>
 
-        <nav class="space-y-1 flex-1">
-            <a href="/admin" class="admin-nav-link <%= currentPath === '/admin' ? 'is-active' : '' %>"><span>پیشخوان</span></a>
-            <a href="/admin/orders" class="admin-nav-link <%= currentPath.startsWith('/admin/orders') ? 'is-active' : '' %>"><span>سفارش‌ها و تحویل</span></a>
-            <a href="/admin/products" class="admin-nav-link <%= currentPath.startsWith('/admin/products') ? 'is-active' : '' %>"><span>محصولات و گونه‌ها</span></a>
-            <a href="/admin/categories" class="admin-nav-link <%= currentPath.startsWith('/admin/categories') ? 'is-active' : '' %>"><span>دسته‌بندی‌ها</span></a>
-            <a href="/admin/suppliers" class="admin-nav-link <%= currentPath.startsWith('/admin/suppliers') ? 'is-active' : '' %>"><span>تأمین‌کنندگان</span></a>
-            <a href="/admin/supplier-offers" class="admin-nav-link <%= currentPath.startsWith('/admin/supplier-offers') ? 'is-active' : '' %>"><span>پیشنهادهای تأمین</span></a>
-            <a href="/admin/inventory" class="admin-nav-link <%= currentPath.startsWith('/admin/inventory') ? 'is-active' : '' %>"><span>انبار و موجودی</span></a>
-            <a href="/admin/payments" class="admin-nav-link <%= currentPath.startsWith('/admin/payments') ? 'is-active' : '' %>"><span>تراکنش‌ها و پرداخت</span></a>
-            <a href="/admin/coupons" class="admin-nav-link <%= currentPath.startsWith('/admin/coupons') ? 'is-active' : '' %>"><span>کدهای تخفیف</span></a>
-            <a href="/admin/customers" class="admin-nav-link <%= currentPath.startsWith('/admin/customers') ? 'is-active' : '' %>"><span>مشتریان</span></a>
-            <a href="/admin/reports" class="admin-nav-link <%= currentPath.startsWith('/admin/reports') ? 'is-active' : '' %>"><span>گزارش‌ها و تحلیل</span></a>
-            <a href="/admin/settings" class="admin-nav-link <%= currentPath.startsWith('/admin/settings') ? 'is-active' : '' %>"><span>تنظیمات فروشگاه</span></a>
+        <nav class="space-y-1 flex-1" aria-label="ناوبری مدیریت">
+            <a href="/admin" class="admin-nav-link <%= currentPath === '/admin' ? 'is-active' : '' %>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                <span>پیشخوان</span>
+            </a>
+            <a href="/admin/orders" class="admin-nav-link <%= currentPath.startsWith('/admin/orders') ? 'is-active' : '' %>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+                <span>سفارش‌ها و تحویل</span>
+            </a>
+            <a href="/admin/products" class="admin-nav-link <%= currentPath.startsWith('/admin/products') ? 'is-active' : '' %>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+                <span>محصولات و گونه‌ها</span>
+            </a>
+            <a href="/admin/categories" class="admin-nav-link <%= currentPath.startsWith('/admin/categories') ? 'is-active' : '' %>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                <span>دسته‌بندی‌ها</span>
+            </a>
+            <a href="/admin/suppliers" class="admin-nav-link <%= currentPath.startsWith('/admin/suppliers') ? 'is-active' : '' %>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>تأمین‌کنندگان</span>
+            </a>
+            <a href="/admin/supplier-offers" class="admin-nav-link <%= currentPath.startsWith('/admin/supplier-offers') ? 'is-active' : '' %>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1"/></svg>
+                <span>پیشنهادهای تأمین</span>
+            </a>
+            <a href="/admin/inventory" class="admin-nav-link <%= currentPath.startsWith('/admin/inventory') ? 'is-active' : '' %>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                <span>انبار و موجودی</span>
+            </a>
+            <a href="/admin/payments" class="admin-nav-link <%= currentPath.startsWith('/admin/payments') ? 'is-active' : '' %>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                <span>تراکنش‌ها و پرداخت</span>
+            </a>
+            <a href="/admin/coupons" class="admin-nav-link <%= currentPath.startsWith('/admin/coupons') ? 'is-active' : '' %>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                <span>کدهای تخفیف</span>
+            </a>
+            <a href="/admin/customers" class="admin-nav-link <%= currentPath.startsWith('/admin/customers') ? 'is-active' : '' %>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                <span>مشتریان</span>
+            </a>
+            <a href="/admin/reports" class="admin-nav-link <%= currentPath.startsWith('/admin/reports') ? 'is-active' : '' %>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                <span>گزارش‌ها و تحلیل</span>
+            </a>
+            <a href="/admin/settings" class="admin-nav-link <%= currentPath.startsWith('/admin/settings') ? 'is-active' : '' %>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>تنظیمات فروشگاه</span>
+            </a>
         </nav>
 
-        <div class="pt-4 border-t border-white/10 space-y-2 text-xs">
-            <p class="text-slate-400 truncate px-2"><%= user.name %> · <span class="font-mono-code"><%= user.email %></span></p>
+        <div class="pt-4 border-t border-white/10 space-y-2.5 text-xs">
+            <div class="px-2 space-y-0.5">
+                <p class="font-semibold text-white truncate"><%= user.name %></p>
+                <p class="text-slate-400 truncate font-mono-code text-[11px]"><%= user.email %> · <%= String(user.role || 'admin').toUpperCase() %></p>
+            </div>
             <form method="POST" action="/logout">
                 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                <button type="submit" class="w-full py-2 rounded-lg bg-rose-500/15 text-rose-200 hover:bg-rose-500/25 transition cursor-pointer">خروج از حساب</button>
+                <button type="submit" class="admin-btn admin-btn-danger w-full text-xs">خروج از حساب</button>
             </form>
         </div>
     </aside>
 
-    <div class="min-w-0 p-5 sm:p-8 space-y-6">
-        <% if (status) { %>
-            <div class="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"><%= status %></div>
-        <% } %>
-        <% if (errors && errors.length) { %>
-            <div class="rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-sm text-rose-200 space-y-1">
-                <% errors.forEach(function(err) { %><div><%= err %></div><% }) %>
+    <div class="min-w-0 flex flex-col">
+        <header class="admin-topbar">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" data-admin-menu-toggle aria-expanded="false" aria-label="منوی مدیریت"
+                        class="lg:hidden admin-btn admin-btn-secondary px-2.5">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                </button>
+                <nav class="text-xs text-slate-400 flex items-center gap-2 truncate" aria-label="مسیر">
+                    <a href="/admin" class="hover:text-white transition">مدیریت</a>
+                    <% if (currentPath !== '/admin') { %>
+                        <span aria-hidden="true">/</span>
+                        <span class="text-cyan-300 font-mono-code truncate"><%= currentPath.replace('/admin/', '') %></span>
+                    <% } %>
+                </nav>
             </div>
-        <% } %>
+            <div class="flex items-center gap-2.5 shrink-0">
+                <a href="/" class="admin-btn admin-btn-secondary text-xs">نمایش فروشگاه</a>
+            </div>
+        </header>
+
+        <main class="p-5 sm:p-8 space-y-6 flex-1">
+            <% if (status) { %>
+                <div role="status" class="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"><%= status %></div>
+            <% } %>
+            <% if (errors && errors.length) { %>
+                <div role="alert" class="rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-sm text-rose-200 space-y-1">
+                    <% errors.forEach(function(err) { %><div><%= err %></div><% }) %>
+                </div>
+            <% } %>
