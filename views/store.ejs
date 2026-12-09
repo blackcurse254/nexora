@@ -30,6 +30,31 @@ const faqJsonLd = {
     ]
 };
 
+const SEEDED_LEGACY_IMAGES = new Set([
+    'categories/7AyPhrESLwCtG2EcxUIJVhPylwPreWRWplSIH6Ll.jpg',
+    'categories/JP3ZFNbs1vovGuPGweHdlEzyYevCkYs9sKBnSHzL.jpg',
+    'categories/Ottg2GHs2DQ2y0Jo6XNQETHchNu296Nh1nuMA9Ea.jpg',
+    'categories/RGR76z89Cvethcig4pMfbvNVCUz60lBAjGwOge5s.jpg',
+    'categories/hNcXITAY5iBdCxtaPHrLkM3IysKJl4jmPHP4kJYA.jpg',
+    'categories/k0v3GBWL8ANmxrbkS9ZT0ui5i6Sx1GM1qtHCr2Df.jpg',
+]);
+
+const BENTO_CATEGORY_IMAGES = {
+    'ai-tools': '/images/bento_ai_core_1796854480249.jpg',
+    'pro-subscriptions': '/images/bento_media_streams_1796854480965.jpg',
+    'network-vpn': '/images/bento_vpn_shield_1796854480976.jpg',
+    'gaming': '/images/bento_gaming_forge_1796854481759.jpg',
+    'design-dev': '/images/bento_dev_architecture_1796854481746.jpg',
+    'gift-cards': '/images/bento_vault_card_1796854482253.jpg',
+};
+
+function resolveCategoryCover(cat) {
+    if (cat && cat.image_path && !SEEDED_LEGACY_IMAGES.has(cat.image_path)) {
+        return storageUrl(cat.image_path);
+    }
+    return BENTO_CATEGORY_IMAGES[cat?.slug] || '/images/bento_ai_core_1796854480249.jpg';
+}
+
 function renderCategoryCrest(slug) {
     switch (slug) {
         case 'ai-tools':
@@ -48,160 +73,264 @@ function renderCategoryCrest(slug) {
             return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>';
     }
 }
+
+const catAi = categories.find(c => c.slug === 'ai-tools') || categories[0];
+const catVpn = categories.find(c => c.slug === 'network-vpn') || categories[2];
+const catDev = categories.find(c => c.slug === 'design-dev') || categories[4];
+const catSub = categories.find(c => c.slug === 'pro-subscriptions') || categories[1];
+const catGame = categories.find(c => c.slug === 'gaming') || categories[3];
+const catGift = categories.find(c => c.slug === 'gift-cards') || categories[5];
+const extraCats = categories.filter(c => ![catAi, catVpn, catDev, catSub, catGame, catGift].includes(c));
 %>
 <%- include('partials/head', { jsonLd: faqJsonLd }) %>
 <%- include('partials/nav') %>
 
 <main>
-    <!-- Hero Section with Custom 3D Monogram Digital Artifact -->
-    <section class="nx-hero-stage nx-container pt-5 pb-12 sm:pt-8 lg:pt-14 lg:pb-20" data-parallax-stage>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
-            <div class="lg:col-span-6 space-y-4 sm:space-y-6">
-                <p class="text-[11px] sm:text-xs font-mono-code uppercase tracking-[0.14em] text-cyan-300">
-                    <%= lang === 'en' ? 'NEXORA DIGITAL ECOSYSTEM · IRAN TOMAN (IRT)' : 'اکوسیستم تجارت دیجیتال نکسورا · قیمت‌گذاری شفاف به تومان' %>
+    <!-- 1. Editorial Asymmetric Hero Stage & Iconic 3D NEXORA Monolith -->
+    <section class="nx-hero-stage nx-container pt-4 pb-12 sm:pt-8 lg:pt-14 lg:pb-20" data-parallax-stage>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-y-5 lg:gap-y-6 lg:gap-x-12 items-center">
+            <!-- Block 1: Editorial Positioning + Compact Headline + Full-Width Mobile CTAs -->
+            <div class="lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:self-end space-y-3.5 sm:space-y-4">
+                <p class="text-[10.5px] sm:text-xs font-mono-code tracking-normal ltr:tracking-[0.12em] sm:tracking-[0.06em] text-cyan-300">
+                    <%= lang === 'en' ? 'NEXORA DIGITAL ECOSYSTEM · IRAN TOMAN (IRT)' : 'نکسورا · بازار تخصصی ابزارهای دیجیتال به تومان' %>
                 </p>
 
                 <h1 class="nx-hero-display">
                     <% if (lang === 'en') { %>
-                        Precision Digital Access, Built for Speed &amp; Cryptographic Trust.
+                        Digital Access, Engineered.
                     <% } else { %>
-                        دسترسی مطمئن به ابزارهای هوش مصنوعی، اشتراک‌ها و زیرساخت دیجیتال جهانی
+                        دسترسی دقیق به دنیای دیجیتال
                     <% } %>
                 </h1>
 
-                <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+                <p class="text-[13.5px] sm:text-[15px] text-slate-300 leading-[1.75] sm:leading-relaxed max-w-lg">
                     <% if (lang === 'en') { %>
-                        Official AI memberships, low-latency WireGuard tunnels, developer copilots, and authentic gift cards backed by multi-supplier routing and AES-256 vault delivery.
+                        Official AI plans, low-latency WireGuard tunnels, developer tools, and instant gift vouchers protected inside an AES-256 encrypted delivery vault.
                     <% } else { %>
-                        از اشتراک‌های تخصصی هوش مصنوعی و محیط‌های برنامه‌نویسی تا گیفت‌کارت‌ها و تونل‌های امن شبکه؛ با انتخاب هوشمند تأمین‌کننده، رزرو دقیق موجودی و تحویل رمزنگاری‌شده در پنل سفارش.
+                        اشتراک‌های رسمی هوش مصنوعی، تونل‌های امن شبکه، ابزارهای توسعه و گیفت‌کارت‌های اورجینال؛ با رزرو آنی و تحویل رمزنگاری‌شده.
                     <% } %>
                 </p>
 
-                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-0.5">
-                    <a href="/catalog" class="nx-btn nx-btn-primary">
-                        <span><%= lang === 'en' ? 'Explore Catalog' : 'مشاهده همه محصولات' %></span>
+                <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1 max-w-lg">
+                    <a href="/catalog" class="nx-btn nx-btn-primary w-full sm:w-auto min-h-[2.85rem]">
+                        <span><%= lang === 'en' ? 'Explore Catalog' : 'مشاهده کاتالوگ' %></span>
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="rtl:rotate-180" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
                     </a>
-                    <a href="/catalog?instant=1" class="nx-btn nx-btn-secondary">
-                        <%= lang === 'en' ? 'Instant Delivery Vault' : 'محصولات تحویل آنی' %>
+                    <a href="/catalog?instant=1" class="nx-btn nx-btn-secondary w-full sm:w-auto min-h-[2.85rem]">
+                        <%= lang === 'en' ? 'Instant Vault' : 'تحویل آنی' %>
                     </a>
                 </div>
+            </div>
 
-                <!-- Inline Compound Search Bar -->
-                <form action="/catalog" method="GET" class="nx-hero-search max-w-xl">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-500 ms-2.5 shrink-0 pointer-events-none" aria-hidden="true">
+            <!-- Block 2: Iconic 3D NEXORA Monolith (16:9 Immediately Below CTAs on Mobile; Monumental Column on Desktop) -->
+            <div class="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 lg:self-center">
+                <div class="nx-hero-artifact-wrap" data-parallax-target>
+                    <div class="nx-hero-artifact-inner aspect-video">
+                        <img src="/images/nexora_monogram_hero.jpg"
+                             alt="<%= lang === 'en' ? 'NEXORA Sculpted 3D Titanium Monolith' : 'مونوگرام سه‌بعدی نکسورا — نشان هویت دیجیتال' %>"
+                             class="w-full h-full object-cover"
+                             referrerpolicy="no-referrer"
+                             onerror="this.onerror=null;this.src='/images/nexora_hero_visual_1796766968254.jpg'">
+                        <div class="absolute inset-x-0 bottom-0 z-10 px-3.5 py-2.5 sm:px-5 sm:py-4 flex items-center justify-between gap-2 text-[9px] sm:text-[11px] font-mono-code">
+                            <span class="text-slate-200 tracking-wide sm:tracking-wider whitespace-nowrap">NEXORA MONOLITH · VAULT 01</span>
+                            <span class="text-cyan-300 tracking-wide sm:tracking-wider whitespace-nowrap">IRT / AES-256-GCM</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Block 3: Integrated Compound Search + Balanced Architecture Strip -->
+            <div class="lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:self-start space-y-3 max-w-lg w-full">
+                <form action="/catalog" method="GET" class="nx-hero-search">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 ms-2.5 shrink-0 pointer-events-none" aria-hidden="true">
                         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
                     </svg>
                     <input type="search" name="q" placeholder="<%= t.searchPlaceholder %>" aria-label="<%= t.searchPlaceholder %>">
-                    <button type="submit" class="nx-btn nx-btn-secondary min-h-[2.35rem] px-4 text-xs">
+                    <button type="submit" class="nx-btn nx-btn-secondary min-h-[2.4rem] px-4 text-xs bg-white/[0.05] border-white/15">
                         <%= lang === 'en' ? 'Search' : 'جستجو' %>
                     </button>
                 </form>
 
-                <div class="pt-1 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-400">
-                    <span><%= lang === 'en' ? 'AES-256-GCM Delivery Vault' : 'تحویل رمزنگاری‌شده AES-256' %></span>
-                    <span class="text-slate-600" aria-hidden="true">·</span>
-                    <span><%= lang === 'en' ? 'Multi-Supplier Routing (TUNVN / Birgen)' : 'تأمین چندلایه TUNVN و Birgen' %></span>
-                    <span class="text-slate-600" aria-hidden="true">·</span>
-                    <span><%= lang === 'en' ? 'Atomic Reservation Ledger' : 'رزرو آنی و جلوگیری از فروش مازاد' %></span>
-                </div>
-            </div>
-
-            <div class="lg:col-span-6">
-                <div class="nx-hero-artifact-wrap" data-parallax-target>
-                    <div class="nx-hero-artifact-inner aspect-video">
-                        <img src="/images/nexora_monogram_hero.jpg"
-                             alt="<%= lang === 'en' ? 'NEXORA Sculpted 3D Monogram Digital Artifact' : 'آثار سه‌بعدی مونوگرام نکسورا — ویترین دیجیتال' %>"
-                             class="w-full h-full object-cover"
-                             referrerpolicy="no-referrer"
-                             onerror="this.onerror=null;this.src='/images/nexora_hero_visual_1796766968254.jpg'">
-                        <div class="absolute inset-x-0 bottom-0 z-10 px-4 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-[11px] font-mono-code">
-                            <span class="text-slate-200 tracking-wider">NEXORA MONOLITH · VAULT 01</span>
-                            <span class="text-cyan-300 tracking-wider">IRT / AES-256-GCM</span>
-                        </div>
+                <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                    <div class="nx-trust-item">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-cyan-300 shrink-0" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span class="text-[10px] sm:text-[11px] text-slate-300 font-medium leading-tight whitespace-nowrap"><%= lang === 'en' ? 'AES-256 Vault' : 'تحویل AES-256' %></span>
+                    </div>
+                    <div class="nx-trust-item">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-violet-300 shrink-0" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <span class="text-[10px] sm:text-[11px] text-slate-300 font-medium leading-tight whitespace-nowrap"><%= lang === 'en' ? 'Multi-Supplier' : 'تأمین چندلایه' %></span>
+                    </div>
+                    <div class="nx-trust-item">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-emerald-400 shrink-0" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span class="text-[10px] sm:text-[11px] text-slate-300 font-medium leading-tight whitespace-nowrap"><%= lang === 'en' ? 'Atomic Stock' : 'موجودی آنی' %></span>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Main Categories (Distinctive Per-Category Geometric Crests + 16:9 Covers + Text Subcategories) -->
-    <section id="categories" class="nx-container py-12 border-t border-white/10">
+    <!-- 2. Bento Architectural Category Showcase (Individual Art-Directed Visual Identity per Vertical) -->
+    <section id="categories" class="nx-container py-14 border-t border-white/[0.08]">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8" data-reveal>
             <div>
-                <p class="text-[11px] font-mono-code uppercase tracking-[0.16em] text-violet-300 mb-1.5">
+                <p class="text-[11px] font-mono-code tracking-[0.14em] text-violet-300 mb-1.5">
                     <%= lang === 'en' ? '01 · VERTICALS' : '۰۱ · حوزه‌های تخصصی' %>
                 </p>
-                <h2 class="text-2xl font-extrabold text-white">
-                    <%= lang === 'en' ? 'Curated Digital Categories' : 'دسته‌بندی‌های تخصصی نکسورا' %>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                    <%= lang === 'en' ? 'Curated Digital Verticals' : 'دسته‌بندی‌های تخصصی نکسورا' %>
                 </h2>
                 <p class="text-sm text-slate-400 mt-1">
-                    <%= lang === 'en' ? 'Six core verticals engineered for creators, software teams, and gamers.' : 'شش حوزه اصلی محصولات دیجیتال با دسترسی مستقیم به زیردسته‌ها' %>
+                    <%= lang === 'en' ? 'Distinct software, connectivity, and digital voucher ecosystems built for clarity.' : 'معماری تفکیک‌شده سرویس‌های هوش مصنوعی، شبکه امن، توسعه نرم‌افزار و گیفت‌کارت‌ها' %>
                 </p>
             </div>
             <a href="/catalog" class="text-sm text-cyan-300 hover:text-cyan-200 font-semibold inline-flex items-center gap-1.5 shrink-0">
-                <span><%= lang === 'en' ? 'Full Catalog' : 'مشاهده کاتالوگ کامل' %></span>
+                <span><%= lang === 'en' ? 'Browse All Categories' : 'مشاهده کاتالوگ کامل' %></span>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="rtl:rotate-180" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
             </a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <% categories.forEach(function(cat, idx) { %>
-            <article data-reveal data-reveal-delay="<%= (idx % 3) * 60 %>" class="nx-card nx-card-interactive p-4 flex flex-col justify-between gap-4">
-                <div>
-                    <a href="/catalog?category=<%= encodeURIComponent(cat.slug) %>" class="block nx-cat-cover">
-                        <% if (cat.image_path) { %>
-                            <img src="<%= storageUrl(cat.image_path) %>" alt="<%= pick(cat, 'name') %>" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/images/product_ai_subscription_1796766967755.jpg'">
-                        <% } %>
-                    </a>
-                    <div class="pt-4 space-y-2">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+            <% if (catAi) { %>
+            <!-- Bento Tile 1: Wide Flagship Spotlight (7 cols) -->
+            <article data-reveal class="nx-bento-card md:col-span-7 flex flex-col justify-between">
+                <a href="/catalog?category=<%= encodeURIComponent(catAi.slug) %>" class="block nx-bento-media nx-bento-scrim aspect-video">
+                    <img src="<%= resolveCategoryCover(catAi) %>" alt="<%= pick(catAi, 'name') %>" loading="lazy" referrerpolicy="no-referrer">
+                    <div class="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-6 flex items-end justify-between gap-4">
+                        <div class="space-y-1">
+                            <span class="inline-flex items-center gap-2 text-xs font-mono-code text-violet-300">
+                                <%- renderCategoryCrest(catAi.slug) %>
+                                <span>01</span>
+                                <span aria-hidden="true" class="text-slate-500">·</span>
+                                <span class="tabular-nums text-slate-300"><%= persianDigits(catAi.products_count) %> <%= lang === 'en' ? 'items' : 'محصول' %></span>
+                            </span>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-white leading-tight">
+                                <%= pick(catAi, 'name') %>
+                            </h3>
+                        </div>
+                        <span class="w-10 h-10 rounded-lg bg-white/[0.08] border border-white/15 grid place-items-center text-white shrink-0">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="rtl:rotate-180" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                        </span>
+                    </div>
+                </a>
+                <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-white/[0.07]">
+                    <p class="text-xs text-slate-400 leading-relaxed max-w-md"><%= pick(catAi, 'description') %></p>
+                    <% if (catAi.children && catAi.children.length) { %>
+                    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs shrink-0">
+                        <% catAi.children.forEach(function(child, cidx) { %>
+                            <a href="/catalog?category=<%= encodeURIComponent(child.slug) %>" class="text-cyan-300 hover:text-white transition whitespace-nowrap">
+                                <%= pick(child, 'name') %>
+                            </a>
+                            <% if (cidx < catAi.children.length - 1) { %><span class="text-slate-600" aria-hidden="true">/</span><% } %>
+                        <% }) %>
+                    </div>
+                    <% } %>
+                </div>
+            </article>
+            <% } %>
+
+            <% if (catVpn) { %>
+            <!-- Bento Tile 2: Optical Security Spotlight (5 cols) -->
+            <article data-reveal data-reveal-delay="60" class="nx-bento-card md:col-span-5 flex flex-col justify-between">
+                <a href="/catalog?category=<%= encodeURIComponent(catVpn.slug) %>" class="block nx-bento-media nx-bento-scrim aspect-[4/3] md:aspect-auto md:flex-1 min-h-[220px]">
+                    <img src="<%= resolveCategoryCover(catVpn) %>" alt="<%= pick(catVpn, 'name') %>" loading="lazy" referrerpolicy="no-referrer">
+                    <div class="absolute inset-x-0 bottom-0 z-10 p-5 flex items-end justify-between gap-3">
+                        <div class="space-y-1">
+                            <span class="inline-flex items-center gap-2 text-xs font-mono-code text-cyan-300">
+                                <%- renderCategoryCrest(catVpn.slug) %>
+                                <span>02</span>
+                                <span aria-hidden="true" class="text-slate-500">·</span>
+                                <span class="tabular-nums text-slate-300"><%= persianDigits(catVpn.products_count) %> <%= lang === 'en' ? 'items' : 'محصول' %></span>
+                            </span>
+                            <h3 class="text-xl font-extrabold text-white leading-tight"><%= pick(catVpn, 'name') %></h3>
+                        </div>
+                    </div>
+                </a>
+                <div class="p-5 border-t border-white/[0.07]">
+                    <p class="text-xs text-slate-400 leading-relaxed"><%= pick(catVpn, 'description') %></p>
+                </div>
+            </article>
+            <% } %>
+
+            <!-- Bento Row 2: Three Balanced Sculpted Vertical Cards (4 cols each) -->
+            <% [catSub, catDev, catGame].filter(Boolean).forEach(function(cat, ridx) { %>
+            <article data-reveal data-reveal-delay="<%= (ridx % 3) * 60 %>" class="nx-bento-card md:col-span-4 flex flex-col justify-between">
+                <a href="/catalog?category=<%= encodeURIComponent(cat.slug) %>" class="block nx-bento-media nx-bento-scrim aspect-[4/3]">
+                    <img src="<%= resolveCategoryCover(cat) %>" alt="<%= pick(cat, 'name') %>" loading="lazy" referrerpolicy="no-referrer">
+                </a>
+                <div class="p-5 space-y-2 flex-1 flex flex-col justify-between">
+                    <div class="space-y-1.5">
                         <div class="flex items-center justify-between gap-2 text-xs text-slate-400">
-                            <span class="inline-flex items-center gap-2 text-cyan-300 font-mono-code">
+                            <span class="inline-flex items-center gap-2 text-violet-300 font-mono-code">
                                 <%- renderCategoryCrest(cat.slug) %>
-                                <span>0<%= idx + 1 %></span>
+                                <span>0<%= ridx + 3 %></span>
                             </span>
-                            <span class="tabular-nums shrink-0">
-                                <%= persianDigits(cat.products_count) %> <%= lang === 'en' ? 'items' : 'محصول' %>
-                            </span>
+                            <span class="tabular-nums"><%= persianDigits(cat.products_count) %> <%= lang === 'en' ? 'items' : 'محصول' %></span>
                         </div>
                         <h3 class="text-base font-bold text-white leading-snug">
-                            <a href="/catalog?category=<%= encodeURIComponent(cat.slug) %>" class="hover:text-cyan-300 transition">
-                                <%= pick(cat, 'name') %>
-                            </a>
+                            <a href="/catalog?category=<%= encodeURIComponent(cat.slug) %>" class="hover:text-cyan-300 transition"><%= pick(cat, 'name') %></a>
                         </h3>
-                        <p class="text-xs text-slate-400 leading-relaxed line-clamp-2">
-                            <%= pick(cat, 'description') %>
-                        </p>
+                        <p class="text-xs text-slate-400 leading-relaxed line-clamp-2"><%= pick(cat, 'description') %></p>
                     </div>
                 </div>
+            </article>
+            <% }) %>
 
-                <% if (cat.children && cat.children.length) { %>
-                <div class="pt-3 border-t border-white/10 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                    <% cat.children.forEach(function(child, cidx) { %>
-                        <a href="/catalog?category=<%= encodeURIComponent(child.slug) %>" class="text-cyan-300 hover:text-white transition">
-                            <%= pick(child, 'name') %>
+            <% if (catGift) { %>
+            <!-- Bento Row 3: Full-Width Architectural Gift Vault Feature (12 cols) -->
+            <article data-reveal class="nx-bento-card md:col-span-12 grid grid-cols-1 md:grid-cols-12 items-stretch">
+                <a href="/catalog?category=<%= encodeURIComponent(catGift.slug) %>" class="md:col-span-5 block nx-bento-media nx-bento-scrim aspect-[4/3] md:aspect-auto min-h-[210px]">
+                    <img src="<%= resolveCategoryCover(catGift) %>" alt="<%= pick(catGift, 'name') %>" loading="lazy" referrerpolicy="no-referrer">
+                </a>
+                <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center gap-4">
+                    <div class="flex items-center justify-between gap-3 text-xs text-slate-400">
+                        <span class="inline-flex items-center gap-2 text-cyan-300 font-mono-code">
+                            <%- renderCategoryCrest(catGift.slug) %>
+                            <span>06 · INSTANT VAULT</span>
+                        </span>
+                        <span class="tabular-nums"><%= persianDigits(catGift.products_count) %> <%= lang === 'en' ? 'items' : 'محصول' %></span>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-white">
+                        <a href="/catalog?category=<%= encodeURIComponent(catGift.slug) %>" class="hover:text-cyan-300 transition"><%= pick(catGift, 'name') %></a>
+                    </h3>
+                    <p class="text-sm text-slate-400 leading-relaxed max-w-xl"><%= pick(catGift, 'description') %></p>
+                    <div class="pt-1">
+                        <a href="/catalog?category=<%= encodeURIComponent(catGift.slug) %>" class="nx-btn nx-btn-secondary text-xs">
+                            <span><%= lang === 'en' ? 'Browse Verified Gift Cards' : 'مشاهده گیفت‌کارت‌های فوری' %></span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="rtl:rotate-180" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
                         </a>
-                        <% if (cidx < cat.children.length - 1) { %><span class="text-slate-600" aria-hidden="true">/</span><% } %>
-                    <% }) %>
+                    </div>
                 </div>
-                <% } %>
+            </article>
+            <% } %>
+
+            <% extraCats.forEach(function(cat, eidx) { %>
+            <article data-reveal class="nx-bento-card md:col-span-4 p-5 flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between text-xs text-slate-400">
+                    <span class="inline-flex items-center gap-2 text-cyan-300 font-mono-code">
+                        <%- renderCategoryCrest(cat.slug) %>
+                        <span>0<%= eidx + 7 %></span>
+                    </span>
+                    <span class="tabular-nums"><%= persianDigits(cat.products_count) %> <%= lang === 'en' ? 'items' : 'محصول' %></span>
+                </div>
+                <h3 class="text-base font-bold text-white"><a href="/catalog?category=<%= encodeURIComponent(cat.slug) %>" class="hover:text-cyan-300 transition"><%= pick(cat, 'name') %></a></h3>
+                <p class="text-xs text-slate-400 line-clamp-2"><%= pick(cat, 'description') %></p>
             </article>
             <% }) %>
         </div>
     </section>
 
-    <!-- Featured Collections -->
-    <section class="nx-container py-12 border-t border-white/10">
-        <div class="flex items-end justify-between gap-4 mb-8" data-reveal>
+    <!-- 3. Featured Collections -->
+    <section class="nx-container py-14 border-t border-white/[0.08]">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8" data-reveal>
             <div>
-                <p class="text-[11px] font-mono-code uppercase tracking-[0.16em] text-violet-300 mb-1.5">
+                <p class="text-[11px] font-mono-code tracking-[0.14em] text-violet-300 mb-1.5">
                     <%= lang === 'en' ? '02 · FLAGSHIP SELECTION' : '۰۲ · کلکسیون منتخب' %>
                 </p>
-                <h2 class="text-2xl font-extrabold text-white">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
                     <%= lang === 'en' ? 'Featured Collections' : 'کلکسیون منتخب نکسورا' %>
                 </h2>
                 <p class="text-sm text-slate-400 mt-1">
-                    <%= lang === 'en' ? 'Flagship AI tools, secure tunnels, and gift vouchers.' : 'پراستفاده‌ترین سرویس‌های حرفه‌ای هوش مصنوعی، شبکه و اعتبار دیجیتال' %>
+                    <%= lang === 'en' ? 'Flagship AI workspaces, cryptographic tunnels, and multi-region gift vouchers.' : 'محبوب‌ترین اشتراک‌های حرفه‌ای هوش مصنوعی، شبکه امن و اعتبار دیجیتال' %>
                 </p>
             </div>
             <a href="/catalog?sort=featured" class="text-sm text-cyan-300 hover:text-cyan-200 font-semibold inline-flex items-center gap-1.5 shrink-0">
@@ -217,20 +346,23 @@ function renderCategoryCrest(slug) {
         </div>
     </section>
 
-    <!-- Best Sellers, New Arrivals & Special Discounts -->
-    <section class="nx-container py-12 border-t border-white/10 space-y-14">
+    <!-- 4. Best Sellers & Real Price Reductions -->
+    <section class="nx-container py-14 border-t border-white/[0.08] space-y-16">
         <div>
-            <div class="flex items-end justify-between gap-4 mb-7" data-reveal>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8" data-reveal>
                 <div>
+                    <p class="text-[11px] font-mono-code tracking-[0.14em] text-cyan-300 mb-1.5">
+                        <%= lang === 'en' ? '03 · MOST REQUESTED' : '۰۳ · پرتقاضاترین‌ها' %>
+                    </p>
                     <h2 class="text-2xl font-extrabold text-white">
-                        <%= lang === 'en' ? 'Best Sellers' : 'پرفروش‌ترین محصولات' %>
+                        <%= lang === 'en' ? 'Best Sellers & New Arrivals' : 'پرفروش‌ها و تازه‌ترین سرویس‌ها' %>
                     </h2>
                     <p class="text-sm text-slate-400 mt-1">
-                        <%= lang === 'en' ? 'Ranked by real completed order volume.' : 'بر اساس تعداد سفارش‌های تکمیل‌شده واقعی در سیستم' %>
+                        <%= lang === 'en' ? 'Sorted dynamically from completed storefront fulfillments.' : 'مرتب‌شده بر اساس سفارش‌های تکمیل‌شده و محصولات جدید' %>
                     </p>
                 </div>
                 <a href="/catalog?sort=bestselling" class="text-sm text-cyan-300 hover:text-cyan-200 font-semibold inline-flex items-center gap-1.5 shrink-0">
-                    <span><%= lang === 'en' ? 'View Ranking' : 'مرتب‌سازی پرفروش‌ها' %></span>
+                    <span><%= lang === 'en' ? 'View Full Ranking' : 'مشاهده رتبه‌بندی کامل' %></span>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="rtl:rotate-180" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
                 </a>
             </div>
@@ -241,39 +373,15 @@ function renderCategoryCrest(slug) {
             </div>
         </div>
 
-        <% if (newArrivals && newArrivals.length) { %>
-        <div>
-            <div class="flex items-end justify-between gap-4 mb-7" data-reveal>
-                <div>
-                    <h2 class="text-2xl font-extrabold text-white">
-                        <%= lang === 'en' ? 'New Arrivals' : 'جدیدترین سرویس‌ها' %>
-                    </h2>
-                    <p class="text-sm text-slate-400 mt-1">
-                        <%= lang === 'en' ? 'Recently added developer and creative tools.' : 'تازه‌ترین اشتراک‌ها و لایسنس‌های اضافه‌شده به کاتالوگ' %>
-                    </p>
-                </div>
-                <a href="/catalog?sort=newest" class="text-sm text-cyan-300 hover:text-cyan-200 font-semibold inline-flex items-center gap-1.5 shrink-0">
-                    <span><%= lang === 'en' ? 'See Newest' : 'مشاهده جدیدترین‌ها' %></span>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="rtl:rotate-180" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
-                </a>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <% newArrivals.forEach(function(product) { %>
-                    <%- include('partials/product-card', { product }) %>
-                <% }) %>
-            </div>
-        </div>
-        <% } %>
-
         <% if (specialOffers && specialOffers.length) { %>
         <div>
-            <div class="flex items-end justify-between gap-4 mb-7" data-reveal>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8" data-reveal>
                 <div>
                     <h2 class="text-2xl font-extrabold text-white">
                         <%= lang === 'en' ? 'Active Price Reductions' : 'پیشنهادهای دارای تخفیف واقعی' %>
                     </h2>
                     <p class="text-sm text-slate-400 mt-1">
-                        <%= lang === 'en' ? 'Verified discounts compared against standard retail rates.' : 'محصولات دارای کاهش قیمت واقعی نسبت به تعرفه عادی' %>
+                        <%= lang === 'en' ? 'Verified discounts compared directly against standard retail rates.' : 'کاهش قیمت واقعی نسبت به تعرفه پایه در کاتالوگ' %>
                     </p>
                 </div>
                 <a href="/catalog?discount=1" class="text-sm text-cyan-300 hover:text-cyan-200 font-semibold inline-flex items-center gap-1.5 shrink-0">
@@ -290,89 +398,66 @@ function renderCategoryCrest(slug) {
         <% } %>
     </section>
 
-    <!-- Why Choose NEXORA + How Purchasing & Delivery Work -->
-    <section id="how-it-works" class="nx-container py-14 border-t border-white/10 grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div class="nx-panel p-7 space-y-6" data-reveal>
-            <div>
-                <p class="text-[11px] font-mono-code uppercase tracking-[0.16em] text-cyan-300 mb-1">
-                    <%= lang === 'en' ? 'ARCHITECTURE' : 'معماری اعتماد' %>
-                </p>
-                <h2 class="text-xl font-extrabold text-white">
-                    <%= lang === 'en' ? 'Why Engineering & Creative Teams Choose NEXORA' : 'چرا نکسورا را انتخاب کنید؟' %>
-                </h2>
-                <p class="text-sm text-slate-400 mt-1">
-                    <%= lang === 'en' ? 'Built with real ledger integrity and cryptographic delivery safeguards.' : 'طراحی‌شده بر پایه شفافیت موجودی، امنیت رمزنگاری‌شده و تحویل قابل پیگیری' %>
-                </p>
+    <!-- 5. How NEXORA Works & Cryptographic / Multi-Supplier Infrastructure Bento -->
+    <section id="how-it-works" class="nx-container py-14 border-t border-white/[0.08] space-y-10">
+        <div class="space-y-2" data-reveal>
+            <p class="text-[11px] font-mono-code tracking-[0.14em] text-violet-300">
+                <%= lang === 'en' ? '04 · SYSTEM ARCHITECTURE' : '۰۴ · زیرساخت و جریان تحویل' %>
+            </p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                <%= lang === 'en' ? 'How Digital Delivery & Routing Work' : 'معماری تحویل رمزنگاری‌شده و تأمین هوشمند' %>
+            </h2>
+            <p class="text-sm text-slate-400 max-w-2xl">
+                <%= lang === 'en' ? 'Every order follows a verifiable, encrypted path from atomic inventory reservation to customer vault decryption.' : 'تمامی مراحل از رزرو آنی موجودی تا رمزگشایی کدهای تحویل در پنل مشتری با شفافیت کامل انجام می‌شود.' %>
+            </p>
+        </div>
+
+        <!-- 4-Step Editorial Process Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-reveal>
+            <div class="nx-panel p-5 space-y-2.5">
+                <span class="font-mono-code text-xs text-cyan-300 font-bold">01 · SELECTION</span>
+                <h3 class="text-sm font-bold text-white"><%= lang === 'en' ? 'Select Plan & Variant' : 'انتخاب نسخه و تحویل' %></h3>
+                <p class="text-xs text-slate-400 leading-relaxed"><%= lang === 'en' ? 'Pick subscription duration, target region, or instant vault vs guided activation.' : 'مدت زمان، ریجن و روش تحویل آنی یا فعال‌سازی روی اکانت شخصی را مشخص کنید.' %></p>
             </div>
-            <div class="space-y-4 text-sm">
-                <div class="pt-3 border-t border-white/10 first:border-0 first:pt-0">
-                    <h3 class="font-bold text-white"><%= lang === 'en' ? 'Zero Overselling Reservation' : 'رزرو دقیق و جلوگیری از فروش بدون موجودی' %></h3>
-                    <p class="text-slate-400 mt-1 text-xs leading-relaxed">
-                        <%= lang === 'en' ? 'Local inventory is reserved atomically at checkout and automatically released if an unpaid order is cancelled.' : 'موجودی کالاهای انبار دیجیتال در لحظه ثبت سفارش رزرو می‌شود و در صورت لغو سفارش بلافاصله آزاد می‌گردد.' %>
-                    </p>
-                </div>
-                <div class="pt-4 border-t border-white/10">
-                    <h3 class="font-bold text-white"><%= lang === 'en' ? 'Encrypted Digital Vault' : 'نگهداری رمزنگاری‌شده کدها و کانفیگ‌ها' %></h3>
-                    <p class="text-slate-400 mt-1 text-xs leading-relaxed">
-                        <%= lang === 'en' ? 'License keys, credentials, and WireGuard payloads are encrypted at rest with AES-256-GCM and decrypted only for the order owner.' : 'لایسنس‌ها، اطلاعات اکانت و فایل‌های پیکربندی با استاندارد AES-256-GCM ذخیره شده و فقط برای مالک سفارش رمزگشایی می‌شوند.' %>
-                    </p>
-                </div>
-                <div class="pt-4 border-t border-white/10">
-                    <h3 class="font-bold text-white"><%= lang === 'en' ? 'Coupon Ready · Transparent Toman Pricing' : 'کد تخفیف واقعی و قیمت شفاف به تومان' %></h3>
-                    <p class="text-slate-400 mt-1 text-xs leading-relaxed">
-                        <%= lang === 'en' ? 'Use code NEXORA10 (10% off orders over 300,000 IRT) or WELCOME50 (50,000 IRT off) directly inside the cart.' : 'می‌توانید کد تخفیف NEXORA10 (۱۰٪ تخفیف) یا WELCOME50 (۵۰ هزار تومان) را مستقیماً در سبد خرید اعمال کنید.' %>
-                    </p>
-                </div>
+            <div class="nx-panel p-5 space-y-2.5">
+                <span class="font-mono-code text-xs text-cyan-300 font-bold">02 · RESERVATION</span>
+                <h3 class="text-sm font-bold text-white"><%= lang === 'en' ? 'Atomic Stock Lock' : 'رزرو تراکنشی موجودی' %></h3>
+                <p class="text-xs text-slate-400 leading-relaxed"><%= lang === 'en' ? 'Inventory locks atomically at checkout so two buyers never claim the same key.' : 'موجودی انبار در لحظه ثبت سفارش قفل می‌شود تا هرگز تداخل یا کمبود رخ ندهد.' %></p>
+            </div>
+            <div class="nx-panel p-5 space-y-2.5">
+                <span class="font-mono-code text-xs text-cyan-300 font-bold">03 · CHECKOUT</span>
+                <h3 class="text-sm font-bold text-white"><%= lang === 'en' ? 'Transparent IRT Payment' : 'تسویه امن تومانی' %></h3>
+                <p class="text-xs text-slate-400 leading-relaxed"><%= lang === 'en' ? 'Apply verified coupons (NEXORA10, WELCOME50) and complete Zarinpal or IDPay verification.' : 'کد تخفیف واقعی را اعمال کرده و از طریق زرین‌پال یا آیدی‌پی تسویه کنید.' %></p>
+            </div>
+            <div class="nx-panel p-5 space-y-2.5">
+                <span class="font-mono-code text-xs text-cyan-300 font-bold">04 · VAULT UNLOCK</span>
+                <h3 class="text-sm font-bold text-white"><%= lang === 'en' ? 'AES-256 Vault Delivery' : 'رمزگشایی در پنل سفارش' %></h3>
+                <p class="text-xs text-slate-400 leading-relaxed"><%= lang === 'en' ? 'Instant keys and WireGuard profiles decrypt exclusively for the order owner.' : 'لایسنس‌ها و فایل‌های پیکربندی به‌صورت آنی و رمزنگاری‌شده فقط برای شما باز می‌شوند.' %></p>
             </div>
         </div>
 
-        <div class="nx-panel p-7 space-y-6" data-reveal data-reveal-delay="80">
-            <div>
-                <p class="text-[11px] font-mono-code uppercase tracking-[0.16em] text-violet-300 mb-1">
-                    <%= lang === 'en' ? 'FULFILLMENT FLOW' : 'جریان تحویل' %>
-                </p>
-                <h2 class="text-xl font-extrabold text-white">
-                    <%= lang === 'en' ? 'How Purchase & Delivery Work' : 'مراحل خرید و تحویل سفارش' %>
-                </h2>
-                <p class="text-sm text-slate-400 mt-1">
-                    <%= lang === 'en' ? 'Four transparent steps from variant selection to vault access.' : 'چهار گام ساده از انتخاب پلن تا دریافت اطلاعات فعال‌سازی' %>
-                </p>
+        <!-- 3-Column Infrastructure Pillars -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5" data-reveal>
+            <div class="nx-card p-6 space-y-2.5">
+                <p class="text-[11px] font-mono-code text-cyan-300">AES-256-GCM VAULT</p>
+                <h3 class="text-base font-bold text-white"><%= lang === 'en' ? 'Zero-Exposure Cryptographic Storage' : 'امنیت رمزنگاری‌شده تحویل دیجیتال' %></h3>
+                <p class="text-xs text-slate-400 leading-relaxed"><%= lang === 'en' ? 'Keys, activation tokens, and WireGuard configs are stored encrypted at rest and never leaked in public API responses.' : 'تمامی کلیدهای دیجیتال و کانفیگ‌ها به صورت رمزنگاری‌شده نگهداری شده و هرگز در پاسخ‌های عمومی افشا نمی‌شوند.' %></p>
             </div>
-            <ol class="space-y-4 text-sm">
-                <li class="flex gap-4 items-start">
-                    <span class="font-mono-code text-cyan-300 font-bold text-sm pt-0.5">01</span>
-                    <div>
-                        <h3 class="font-bold text-white"><%= lang === 'en' ? 'Select Variant & Delivery Mode' : 'انتخاب گونه و نحوه تحویل' %></h3>
-                        <p class="text-xs text-slate-400 mt-1 leading-relaxed"><%= lang === 'en' ? 'Choose duration, region, or instant vs operator-assisted activation.' : 'مدت زمان اشتراک، ریجن یا پلن اختصاصی/اشتراکی مورد نظر را انتخاب کنید.' %></p>
-                    </div>
-                </li>
-                <li class="flex gap-4 items-start pt-3 border-t border-white/10">
-                    <span class="font-mono-code text-cyan-300 font-bold text-sm pt-0.5">02</span>
-                    <div>
-                        <h3 class="font-bold text-white"><%= lang === 'en' ? 'Verify Cart & Apply Coupon' : 'بررسی سبد خرید و کد تخفیف' %></h3>
-                        <p class="text-xs text-slate-400 mt-1 leading-relaxed"><%= lang === 'en' ? 'Enter your target email or account ID cleanly at checkout.' : 'کد تخفیف را اعمال کرده و ایمیل یا شناسه اکانت مقصد را در تسویه وارد نمایید.' %></p>
-                    </div>
-                </li>
-                <li class="flex gap-4 items-start pt-3 border-t border-white/10">
-                    <span class="font-mono-code text-cyan-300 font-bold text-sm pt-0.5">03</span>
-                    <div>
-                        <h3 class="font-bold text-white"><%= lang === 'en' ? 'Gateway Checkout (Sandbox Mode)' : 'پرداخت از درگاه (حالت آزمایشی توسعه)' %></h3>
-                        <p class="text-xs text-slate-400 mt-1 leading-relaxed"><%= lang === 'en' ? 'Complete payment through Zarinpal or IDPay sandbox verification with HMAC webhook support.' : 'پرداخت را از طریق شبیه‌ساز زرین‌پال یا آیدی‌پی با تأیید آنی و کلید یکتای جلوگیری از تکرار انجام دهید.' %></p>
-                    </div>
-                </li>
-                <li class="flex gap-4 items-start pt-3 border-t border-white/10">
-                    <span class="font-mono-code text-cyan-300 font-bold text-sm pt-0.5">04</span>
-                    <div>
-                        <h3 class="font-bold text-white"><%= lang === 'en' ? 'Instant Vault or Tracked Fulfillment' : 'دریافت آنی یا پیگیری لحظه‌ای' %></h3>
-                        <p class="text-xs text-slate-400 mt-1 leading-relaxed"><%= lang === 'en' ? 'Instant items reveal encrypted codes immediately; manual upgrades update live in your dashboard.' : 'اقلام تحویل آنی همان لحظه نمایش داده می‌شوند و سفارش‌های دستی در داشبورد مشتری ثبت می‌گردند.' %></p>
-                    </div>
-                </li>
-            </ol>
+            <div class="nx-card p-6 space-y-2.5">
+                <p class="text-[11px] font-mono-code text-violet-300">MULTI-SUPPLIER ROUTING</p>
+                <h3 class="text-base font-bold text-white"><%= lang === 'en' ? 'Resilient Supply & Operator Queue' : 'اکوسیستم چندتأمین‌کننده و صف عملیات' %></h3>
+                <p class="text-xs text-slate-400 leading-relaxed"><%= lang === 'en' ? 'Orders route across connected digital suppliers with automatic fallback to operator fulfillment whenever manual verification applies.' : 'سفارش‌ها با اولویت‌بندی تأمین‌کنندگان معتبر و صف کنترل‌شده عملیات اجرا می‌شوند تا تأخیر به حداقل برسد.' %></p>
+            </div>
+            <div class="nx-card p-6 space-y-2.5">
+                <p class="text-[11px] font-mono-code text-emerald-400">CUSTOMER ADVANTAGE</p>
+                <h3 class="text-base font-bold text-white"><%= lang === 'en' ? 'Direct Order Tracking & Coupons' : 'پیگیری مستقیم مهمان و کدهای تخفیف' %></h3>
+                <p class="text-xs text-slate-400 leading-relaxed"><%= lang === 'en' ? 'Track any order using its NX-2026 reference and checkout email, or manage your full vault inside your customer dashboard.' : 'سفارش‌های خود را چه با حساب کاربری و چه به‌صورت مهمان با شماره سفارش پیگیری کرده و از کد تخفیف NEXORA10 بهره ببرید.' %></p>
+            </div>
         </div>
     </section>
 
-    <!-- FAQ -->
-    <section id="faq" class="nx-container py-12 border-t border-white/10" data-reveal>
+    <!-- 6. FAQ -->
+    <section id="faq" class="nx-container py-12 border-t border-white/[0.08]" data-reveal>
         <h2 class="text-2xl font-extrabold text-white mb-6">
             <%= lang === 'en' ? 'Frequently Asked Questions' : 'پرسش‌های متداول' %>
         </h2>
@@ -419,15 +504,16 @@ function renderCategoryCrest(slug) {
         </div>
     </section>
 
-    <!-- Newsletter -->
+    <!-- 7. Restock & Release Dispatch -->
     <section id="newsletter" class="nx-container py-12" data-reveal>
-        <div class="nx-panel p-8 md:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 border-violet-500/30">
+        <div class="nx-panel p-7 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div class="space-y-2 max-w-xl">
+                <p class="text-[11px] font-mono-code text-cyan-300 tracking-wider">DISPATCH</p>
                 <h2 class="text-xl font-extrabold text-white">
                     <%= lang === 'en' ? 'Receive Restock & Pricing Updates' : 'اطلاع‌رسانی شارژ موجودی و کدهای تخفیف' %>
                 </h2>
                 <p class="text-sm text-slate-400">
-                    <%= lang === 'en' ? 'Monthly updates on AI tool releases, Toman pricing adjustments, and promo drops.' : 'با عضویت در خبرنامه، از شارژ گیفت‌کارت‌ها، تغییرات تعرفه تومانی و کدهای تخفیف مطلع شوید.' %>
+                    <%= lang === 'en' ? 'Updates on new AI releases, IRT pricing adjustments, and restocked digital vaults.' : 'با عضویت در خبرنامه، از شارژ گیفت‌کارت‌ها، تغییرات تعرفه تومانی و کدهای تخفیف مطلع شوید.' %>
                 </p>
             </div>
             <form action="/newsletter" method="POST" data-loading-submit class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto lg:min-w-[420px]">

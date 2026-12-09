@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-    --nx-admin-bg: #070811;
-    --nx-admin-sidebar: #0A0D18;
-    --nx-admin-surface: #121628;
-    --nx-admin-surface-hover: #181D34;
-    --nx-admin-inset: #090B15;
-    --nx-admin-border: rgba(148, 163, 184, 0.13);
-    --nx-admin-border-strong: rgba(139, 92, 246, 0.48);
+    --nx-admin-bg: #06070D;
+    --nx-admin-sidebar: #090B14;
+    --nx-admin-surface: #101321;
+    --nx-admin-surface-hover: #151A2C;
+    --nx-admin-inset: #080A12;
+    --nx-admin-border: rgba(148, 163, 184, 0.12);
+    --nx-admin-border-strong: rgba(139, 92, 246, 0.44);
     --nx-purple: #8B5CF6;
     --nx-blue: #3B82F6;
     --nx-cyan: #22D3EE;

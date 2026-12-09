@@ -12,8 +12,8 @@ const breadcrumbJsonLd = {
 <%- include('partials/nav') %>
 
 <main class="nx-container py-10 space-y-8">
-    <!-- Breadcrumb + Header -->
-    <div class="space-y-3">
+    <!-- Breadcrumb + Header + Quick Vertical Tabs -->
+    <div class="space-y-4">
         <nav class="text-xs text-slate-400 flex items-center gap-2" aria-label="Breadcrumb">
             <a href="/" class="hover:text-white transition"><%= t.navHome %></a>
             <span aria-hidden="true">/</span>
@@ -25,18 +25,21 @@ const breadcrumbJsonLd = {
         </nav>
 
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
+            <div class="space-y-1">
+                <p class="text-[11px] font-mono-code tracking-[0.14em] text-violet-300">
+                    <%= lang === 'en' ? 'NEXORA CATALOG' : 'کاتالوگ تخصصی نکسورا' %>
+                </p>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
-                    <%= activeCategory ? pick(activeCategory, 'name') : (lang === 'en' ? 'Digital Catalog' : 'کاتالوگ محصولات دیجیتال') %>
+                    <%= activeCategory ? pick(activeCategory, 'name') : (lang === 'en' ? 'All Digital Products' : 'همه محصولات دیجیتال') %>
                 </h1>
                 <% if (activeCategory) { %>
-                    <p class="text-sm text-slate-400 mt-1"><%= pick(activeCategory, 'description') %></p>
+                    <p class="text-sm text-slate-400"><%= pick(activeCategory, 'description') %></p>
                 <% } %>
             </div>
 
-            <div class="flex items-center gap-3">
-                <p class="text-xs text-slate-400 tabular-nums">
-                    <%= persianDigits(total) %> <%= lang === 'en' ? 'products found' : 'محصول یافت شد' %>
+            <div class="flex items-center gap-3 shrink-0">
+                <p class="text-xs text-slate-400 tabular-nums font-mono-code">
+                    <%= persianDigits(total) %> <%= lang === 'en' ? 'items' : 'محصول' %>
                 </p>
                 <button type="button" data-filter-toggle aria-expanded="false" class="nx-btn nx-btn-secondary lg:hidden text-xs">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
@@ -44,32 +47,45 @@ const breadcrumbJsonLd = {
                 </button>
             </div>
         </div>
+
+        <!-- Horizontal Quick Category Switcher (Interactive segmented tabs) -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 pt-1" role="navigation" aria-label="<%= lang === 'en' ? 'Category Filter Tabs' : 'دسته‌بندی‌ها' %>">
+            <a href="/catalog" class="nx-btn text-xs min-h-[2.3rem] px-3.5 <%= !filters.category ? 'nx-btn-primary' : 'nx-btn-secondary' %>">
+                <%= lang === 'en' ? 'All' : 'همه' %>
+            </a>
+            <% categories.forEach(function(cat) { %>
+                <a href="/catalog?category=<%= encodeURIComponent(cat.slug) %>"
+                   class="nx-btn text-xs min-h-[2.3rem] px-3.5 <%= filters.category === cat.slug ? 'nx-btn-primary' : 'nx-btn-secondary' %>">
+                    <%= pick(cat, 'name') %>
+                </a>
+            <% }) %>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <!-- Filters Sidebar (Toggleable on mobile, always visible on lg+) -->
-        <aside data-filter-panel class="nx-filter-panel lg:col-span-3 nx-panel p-5 space-y-5">
-            <div class="flex items-center justify-between pb-3 border-b border-white/10">
-                <h2 class="text-sm font-bold text-white"><%= lang === 'en' ? 'Filter Catalog' : 'فیلتر و جستجو' %></h2>
+        <!-- Filters Sidebar -->
+        <aside data-filter-panel class="nx-filter-panel lg:col-span-3 lg:sticky lg:top-24 nx-panel p-5 space-y-5">
+            <div class="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+                <h2 class="text-sm font-bold text-white"><%= lang === 'en' ? 'Refine Selection' : 'فیلتر و مرتب‌سازی' %></h2>
                 <a href="/catalog" class="text-xs text-slate-400 hover:text-cyan-300 transition">
-                    <%= lang === 'en' ? 'Reset' : 'حذف فیلتر' %>
+                    <%= lang === 'en' ? 'Reset' : 'پاک‌سازی' %>
                 </a>
             </div>
 
             <form action="/catalog" method="GET" class="space-y-4">
                 <div>
                     <label for="cat-q" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                        <%= lang === 'en' ? 'Search' : 'جستجو' %>
+                        <%= lang === 'en' ? 'Keyword' : 'جستجو' %>
                     </label>
                     <input id="cat-q" type="search" name="q" value="<%= filters.q %>" class="nx-input" placeholder="<%= t.searchPlaceholder %>">
                 </div>
 
                 <div>
                     <label for="cat-select" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                        <%= lang === 'en' ? 'Category' : 'دسته‌بندی' %>
+                        <%= lang === 'en' ? 'Vertical' : 'دسته‌بندی' %>
                     </label>
                     <select id="cat-select" name="category" class="nx-select">
-                        <option value=""><%= lang === 'en' ? 'All Categories' : 'همه دسته‌ها' %></option>
+                        <option value=""><%= lang === 'en' ? 'All Verticals' : 'همه دسته‌ها' %></option>
                         <% categories.forEach(function(cat) { %>
                             <option value="<%= cat.slug %>" <%= filters.category === cat.slug ? 'selected' : '' %>>
                                 <%= pick(cat, 'name') %>
@@ -107,14 +123,14 @@ const breadcrumbJsonLd = {
                     </select>
                 </div>
 
-                <div class="space-y-2.5 pt-2 border-t border-white/10 text-xs text-slate-300">
+                <div class="space-y-2.5 pt-3 border-t border-white/[0.08] text-xs text-slate-300">
                     <label class="flex items-center gap-2.5 cursor-pointer">
                         <input type="checkbox" name="in_stock" value="1" <%= filters.in_stock ? 'checked' : '' %> class="accent-violet-500">
                         <span><%= lang === 'en' ? 'In stock only' : 'فقط کالاهای موجود' %></span>
                     </label>
                     <label class="flex items-center gap-2.5 cursor-pointer">
                         <input type="checkbox" name="instant" value="1" <%= filters.instant ? 'checked' : '' %> class="accent-violet-500">
-                        <span><%= lang === 'en' ? 'Instant delivery only' : 'فقط تحویل آنی' %></span>
+                        <span><%= lang === 'en' ? 'Instant vault only' : 'فقط تحویل آنی' %></span>
                     </label>
                     <label class="flex items-center gap-2.5 cursor-pointer">
                         <input type="checkbox" name="discount" value="1" <%= filters.discount ? 'checked' : '' %> class="accent-violet-500">

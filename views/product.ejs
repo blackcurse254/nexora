@@ -50,19 +50,20 @@ const productJsonLd = [
         <span class="text-cyan-300"><%= pick(product, 'name') %></span>
     </nav>
 
-    <!-- Product Showcase -->
+    <!-- Product Studio Showcase & Contiguous Purchase Module -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <!-- Gallery + Zoom Lightbox Trigger -->
-        <div class="lg:col-span-5 space-y-4">
-            <div class="relative nx-card overflow-hidden aspect-[4/3] bg-[#0B0D18] group">
-                <img data-gallery-main src="<%= galleryList[0] %>" alt="<%= pick(product, 'name') %>" class="w-full h-full object-cover" referrerpolicy="no-referrer">
+        <!-- Studio Gallery + Cryptographic Guarantees (Start Column) -->
+        <div class="lg:col-span-6 space-y-5">
+            <div class="relative nx-card overflow-hidden aspect-[4/3] bg-[#070810] group">
+                <img data-gallery-main src="<%= galleryList[0] %>" alt="<%= pick(product, 'name') %>" class="w-full h-full object-cover transition duration-500 group-hover:scale-[1.02]" referrerpolicy="no-referrer">
                 <button type="button" data-gallery-zoom aria-label="<%= lang === 'en' ? 'Zoom image' : 'بزرگ‌نمایی تصویر' %>"
-                        class="absolute bottom-3 end-3 w-10 h-10 rounded-lg bg-[#080912]/80 border border-white/15 text-white grid place-items-center hover:border-cyan-400 transition cursor-pointer">
+                        class="absolute bottom-3.5 end-3.5 w-10 h-10 rounded-lg bg-[#070810]/85 border border-white/15 text-white grid place-items-center hover:border-cyan-400 transition cursor-pointer">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/>
                     </svg>
                 </button>
             </div>
+
             <% if (galleryList.length > 1) { %>
             <div class="grid grid-cols-4 gap-3">
                 <% galleryList.forEach(function(imgSrc, idx) { %>
@@ -72,16 +73,30 @@ const productJsonLd = [
                 <% }) %>
             </div>
             <% } %>
+
+            <!-- Product Infrastructure Specs Strip -->
+            <div class="nx-panel p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div class="space-y-1">
+                    <span class="font-mono-code text-cyan-300 block">AES-256-GCM</span>
+                    <p class="font-semibold text-white"><%= lang === 'en' ? 'Encrypted Order Vault' : 'تحویل رمزنگاری‌شده' %></p>
+                    <p class="text-slate-400 leading-relaxed"><%= lang === 'en' ? 'Credentials & keys stay isolated until verified payment.' : 'کدها و اطلاعات اکانت پس از تأیید پرداخت فقط برای مالک سفارش نمایش داده می‌شوند.' %></p>
+                </div>
+                <div class="space-y-1 sm:border-s sm:border-white/[0.08] sm:ps-4">
+                    <span class="font-mono-code text-violet-300 block">ATOMIC STOCK</span>
+                    <p class="font-semibold text-white"><%= lang === 'en' ? 'Transaction Reservation' : 'رزرو آنی موجودی' %></p>
+                    <p class="text-slate-400 leading-relaxed"><%= lang === 'en' ? 'Unit allocation locks immediately when checkout begins.' : 'موجودی پلن انتخابی در لحظه ثبت سفارش به نام شما قفل می‌شود.' %></p>
+                </div>
+            </div>
         </div>
 
-        <!-- Product Configuration & Purchase Box -->
-        <div class="lg:col-span-7 nx-panel p-6 sm:p-8 space-y-6">
-            <div class="space-y-2.5">
-                <div class="flex flex-wrap items-center gap-2.5 text-xs text-slate-400">
+        <!-- Sticky Purchase Configurator (End Column) -->
+        <div class="lg:col-span-6 lg:sticky lg:top-24 nx-panel p-6 sm:p-8 space-y-6">
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
                     <span><%= product.category ? pick(product.category, 'name') : '' %></span>
-                    <span aria-hidden="true">·</span>
+                    <span aria-hidden="true" class="text-slate-600">·</span>
                     <span data-pdp-sku class="font-mono-code text-slate-300"><%= defaultVariant ? defaultVariant.sku : '' %></span>
-                    <span aria-hidden="true">·</span>
+                    <span aria-hidden="true" class="text-slate-600">·</span>
                     <span data-pdp-delivery class="nx-status-info">
                         <%= defaultVariant && defaultVariant.delivery_mode === 'instant' ? t.instantDelivery : t.manualDelivery %>
                     </span>
@@ -95,10 +110,10 @@ const productJsonLd = [
                 </p>
             </div>
 
-            <!-- Variant Selection -->
+            <!-- Variant Selection Grid -->
             <div class="space-y-2.5">
                 <p class="text-xs font-bold text-slate-300">
-                    <%= lang === 'en' ? 'Choose Plan / Variant' : 'انتخاب پلن یا نسخه محصول' %>
+                    <%= lang === 'en' ? 'Select Plan / Edition' : 'انتخاب پلن یا نسخه محصول' %>
                 </p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <% product.variants.forEach(function(v, idx) {
@@ -130,15 +145,15 @@ const productJsonLd = [
                 </div>
             </div>
 
-            <!-- Dynamic Price + Quantity Stepper + Add to Cart -->
-            <div class="pt-5 border-t border-white/10 space-y-4">
+            <!-- Price + Stepper + Buy CTA -->
+            <div class="pt-5 border-t border-white/[0.08] space-y-4">
                 <div class="flex flex-wrap items-baseline justify-between gap-4">
                     <div>
                         <span data-pdp-compare class="block text-xs text-slate-500 line-through tabular-nums" style="<%= defaultVariant && defaultVariant.compare_at_price ? '' : 'display:none' %>">
                             <%= defaultVariant && defaultVariant.compare_at_price ? formatToman(defaultVariant.compare_at_price) + ' ' + t.toman : '' %>
                         </span>
                         <div class="flex items-baseline gap-2">
-                            <span data-pdp-price class="text-3xl font-extrabold text-white tabular-nums">
+                            <span data-pdp-price class="text-3xl font-extrabold text-white tabular-nums tracking-tight">
                                 <%= defaultVariant ? formatToman(defaultVariant.retail_price) : '—' %>
                             </span>
                             <span class="text-sm text-slate-400"><%= t.toman %></span>
@@ -152,7 +167,7 @@ const productJsonLd = [
                 <form method="POST" action="/cart/add" data-pdp-form data-loading-submit class="flex flex-col sm:flex-row gap-3">
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <input type="hidden" name="variant_id" data-pdp-variant-input value="<%= defaultVariant ? defaultVariant.id : '' %>">
-                    <div data-qty-control class="inline-flex items-center rounded-[0.65rem] border border-white/15 bg-[#0B0D18] shrink-0">
+                    <div data-qty-control class="inline-flex items-center rounded-[0.65rem] border border-white/15 bg-[#080A12] shrink-0">
                         <button type="button" data-qty-dec aria-label="<%= lang === 'en' ? 'Decrease quantity' : 'کاهش تعداد' %>" class="w-11 h-11 grid place-items-center text-slate-300 hover:text-white cursor-pointer">−</button>
                         <input type="number" name="quantity" min="1" max="10" value="1" class="w-14 bg-transparent text-center text-white font-bold tabular-nums focus:outline-none" dir="ltr">
                         <button type="button" data-qty-inc aria-label="<%= lang === 'en' ? 'Increase quantity' : 'افزایش تعداد' %>" class="w-11 h-11 grid place-items-center text-slate-300 hover:text-white cursor-pointer">+</button>
@@ -163,12 +178,12 @@ const productJsonLd = [
                 </form>
             </div>
 
-            <!-- Description & Specs -->
-            <div class="pt-5 border-t border-white/10 space-y-3 text-sm text-slate-300 leading-relaxed">
-                <h2 class="font-bold text-white"><%= lang === 'en' ? 'Technical Details & Guarantees' : 'توضیحات تخصصی و تضمین سرویس' %></h2>
+            <!-- Technical Overview -->
+            <div class="pt-5 border-t border-white/[0.08] space-y-3 text-sm text-slate-300 leading-relaxed">
+                <h2 class="font-bold text-white"><%= lang === 'en' ? 'Specifications & Activation Terms' : 'جزئیات فنی و شرایط فعال‌سازی' %></h2>
                 <p><%= pick(product, 'description') %></p>
                 <% if (product.specs && product.specs.length) { %>
-                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-400 pt-2">
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-400 pt-2">
                     <% product.specs.forEach(function(sp) { %>
                         <li class="flex items-start gap-2">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-cyan-300 shrink-0 mt-0.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
@@ -183,7 +198,7 @@ const productJsonLd = [
 
     <!-- Related Products -->
     <% if (relatedProducts && relatedProducts.length) { %>
-    <section class="pt-10 border-t border-white/10">
+    <section class="pt-10 border-t border-white/[0.08]">
         <h2 class="text-xl font-extrabold text-white mb-6">
             <%= lang === 'en' ? 'Related Digital Products' : 'محصولات مرتبط' %>
         </h2>
@@ -196,7 +211,7 @@ const productJsonLd = [
     <% } %>
 </main>
 
-<!-- Compact Sticky Mobile Purchase Bar (<= 60px) -->
+<!-- Compact Sticky Mobile Purchase Bar (<= 56px) -->
 <div data-mobile-buy-bar class="nx-mobile-buy-bar items-center justify-between gap-3">
     <div class="min-w-0">
         <span data-mobile-buy-price class="block text-base font-extrabold text-white tabular-nums leading-none">
@@ -212,7 +227,7 @@ const productJsonLd = [
 <!-- Gallery Lightbox Modal -->
 <div data-lightbox class="nx-lightbox" role="dialog" aria-modal="true" aria-label="<%= lang === 'en' ? 'Product Image Preview' : 'بزرگ‌نمایی تصویر محصول' %>">
     <button type="button" data-lightbox-close aria-label="<%= lang === 'en' ? 'Close' : 'بستن' %>"
-            class="absolute top-5 end-5 w-11 h-11 rounded-lg bg-[#141829] border border-white/15 text-white grid place-items-center cursor-pointer">
+            class="absolute top-5 end-5 w-11 h-11 rounded-lg bg-[#101321] border border-white/15 text-white grid place-items-center cursor-pointer">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
     </button>
     <img data-lightbox-img src="<%= galleryList[0] %>" alt="<%= pick(product, 'name') %>" referrerpolicy="no-referrer">

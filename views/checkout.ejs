@@ -3,16 +3,21 @@
 
 <main class="nx-container py-10 space-y-8">
     <!-- Checkout Step Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
-            <%= lang === 'en' ? 'Checkout & Gateway Selection' : 'تکمیل اطلاعات و انتخاب درگاه پرداخت' %>
-        </h1>
-        <ol class="flex items-center gap-3 text-xs text-slate-400">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
+        <div>
+            <p class="text-[11px] font-mono-code tracking-[0.14em] text-cyan-300">
+                <%= lang === 'en' ? '02 · CHECKOUT & VAULT RESERVATION' : '۰۲ · تسویه و رزرو تحویل دیجیتال' %>
+            </p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+                <%= lang === 'en' ? 'Checkout & Gateway Selection' : 'تکمیل اطلاعات و انتخاب درگاه پرداخت' %>
+            </h1>
+        </div>
+        <ol class="flex items-center gap-3 text-xs text-slate-400 font-mono-code">
             <li class="text-slate-300"><a href="/cart" class="hover:text-white">01 · <%= t.cart %></a></li>
             <span aria-hidden="true">/</span>
-            <li class="text-cyan-300 font-bold">02 · <%= lang === 'en' ? 'Checkout' : 'تسویه و پرداخت' %></li>
+            <li class="text-cyan-300 font-bold">02 · <%= lang === 'en' ? 'Checkout' : 'پرداخت' %></li>
             <span aria-hidden="true">/</span>
-            <li>03 · <%= lang === 'en' ? 'Digital Vault' : 'تحویل دیجیتال' %></li>
+            <li>03 · <%= lang === 'en' ? 'Vault' : 'تحویل' %></li>
         </ol>
     </div>
 
@@ -41,12 +46,12 @@
                     <%= lang === 'en' ? 'Target Account / Activation Email (if applicable)' : 'ایمیل یا شناسه اکانت مقصد (برای فعال‌سازی اشتراک‌ها)' %>
                 </label>
                 <input id="co-target" type="text" name="target_account" class="nx-input" dir="ltr" placeholder="your-account@example.com" value="<%= old.target_account || (user ? user.email : '') %>">
-                <p class="text-xs text-slate-400 mt-1.5">
-                    <%= lang === 'en' ? 'For Gift Cards or WireGuard VPNs, delivery unlocks directly inside your order detail page.' : 'برای گیفت‌کارت‌ها و VPN نیازی به رمز عبور اکانت شخصی نیست و کد مستقیم در پنل تحویل داده می‌شود.' %>
+                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                    <%= lang === 'en' ? 'For Gift Cards or WireGuard VPNs, keys unlock directly inside your encrypted order vault without sharing account passwords.' : 'برای گیفت‌کارت‌ها و VPN نیازی به رمز عبور اکانت شخصی نیست و کد مستقیم در پنل تحویل داده می‌شود.' %>
                 </p>
             </div>
 
-            <div class="space-y-3 pt-2">
+            <div class="space-y-3 pt-2 border-t border-white/[0.08]">
                 <p class="text-xs font-bold text-slate-300">
                     <%= lang === 'en' ? 'Select Payment Gateway (Sandbox Environment)' : 'انتخاب درگاه پرداخت (محیط آزمایشی Sandbox)' %>
                 </p>
@@ -68,9 +73,9 @@
             </button>
         </form>
 
-        <aside class="lg:col-span-5 nx-panel p-6 space-y-4">
+        <aside class="lg:col-span-5 lg:sticky lg:top-24 nx-panel p-6 space-y-5">
             <h2 class="text-lg font-extrabold text-white"><%= lang === 'en' ? 'Items in Order' : 'اقلام سفارش شما' %></h2>
-            <div class="space-y-3 divide-y divide-white/10">
+            <div class="space-y-3 divide-y divide-white/[0.08]">
                 <% cart.items.forEach(function(item) { %>
                 <div class="pt-3 first:pt-0 flex justify-between gap-3 text-sm">
                     <div>
@@ -81,7 +86,7 @@
                 </div>
                 <% }) %>
             </div>
-            <div class="pt-4 border-t border-white/10 space-y-2 text-sm">
+            <div class="pt-4 border-t border-white/[0.08] space-y-2.5 text-sm">
                 <div class="flex justify-between text-slate-300">
                     <span><%= lang === 'en' ? 'Subtotal' : 'جمع اقلام' %></span>
                     <span class="tabular-nums"><%= formatToman(cart.subtotal) %> <%= t.toman %></span>
@@ -92,10 +97,14 @@
                     <span class="tabular-nums">- <%= formatToman(cart.discount) %> <%= t.toman %></span>
                 </div>
                 <% } %>
-                <div class="flex justify-between text-base font-extrabold text-cyan-300 pt-2 border-t border-white/10">
+                <div class="flex justify-between text-base font-extrabold text-cyan-300 pt-2.5 border-t border-white/[0.08]">
                     <span><%= lang === 'en' ? 'Total Due' : 'مبلغ نهایی' %></span>
                     <span class="tabular-nums"><%= formatToman(cart.total) %> <%= t.toman %></span>
                 </div>
+            </div>
+            <div class="rounded-lg bg-[#080A12] border border-white/[0.08] p-3.5 text-xs text-slate-400 leading-relaxed">
+                <span class="font-mono-code text-cyan-300 block mb-1">ATOMIC RESERVATION LOCK</span>
+                <%= lang === 'en' ? 'Stock reserves for 30 minutes at checkout and restores immediately if payment is cancelled.' : 'موجودی کالا هنگام ثبت سفارش به مدت ۳۰ دقیقه به نام شما قفل شده و در صورت لغو بلافاصله آزاد می‌شود.' %>
             </div>
         </aside>
     </div>
