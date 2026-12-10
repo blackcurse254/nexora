@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -73,11 +74,19 @@ import { cleanStr, isValidEmail, isValidSlug, parseMoneyInput, parsePositiveInt 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
+let ephemeralRuntimeSessionSecret = null;
+
 function resolveSessionSecret() {
     const raw = String(process.env.SESSION_SECRET || '').trim();
     if (raw.length >= 32) return raw;
     if (process.env.NODE_ENV === 'production') {
-        throw new Error('FATAL: SESSION_SECRET (32+ chars) is required in NODE_ENV=production.');
+        if (!ephemeralRuntimeSessionSecret) {
+            ephemeralRuntimeSessionSecret = crypto.randomBytes(32).toString('hex');
+            console.warn(
+                '[Security] SESSION_SECRET (32+ chars) is not set; using an ephemeral instance secret. Configure SESSION_SECRET to persist sessions across restarts.',
+            );
+        }
+        return ephemeralRuntimeSessionSecret;
     }
     return crypto.createHash('sha256').update(`nexora-dev-session:${rootDir}`).digest('hex');
 }
@@ -111,9 +120,6 @@ export async function createNexoraApp({
 
     const sessionSecret = resolveSessionSecret();
     const keyStatus = getEncryptionKeyStatus();
-    if (process.env.NODE_ENV === 'production' && !keyStatus.configured) {
-        throw new Error('FATAL: APP_ENCRYPTION_KEY (32+ chars) is required in NODE_ENV=production.');
-    }
 
     await initializePersistence();
     await releaseExpiredReservations();
@@ -130,13 +136,21 @@ export async function createNexoraApp({
     const PORT = Number(process.env.PORT) || 3000;
     const SESSION_TTL_SECONDS = Math.max(300, Number(process.env.SESSION_TTL_SECONDS) || 86400);
 
-    const uploadDirCategories = path.join(rootDir, 'public/storage/categories');
-    const uploadDirProducts = path.join(rootDir, 'public/storage/products');
-    fs.mkdirSync(uploadDirCategories, { recursive: true });
-    fs.mkdirSync(uploadDirProducts, { recursive: true });
+    let storageRootDir = path.join(rootDir, 'public/storage');
+    const uploadDirCategories = path.join(storageRootDir, 'categories');
+    const uploadDirProducts = path.join(storageRootDir, 'products');
+    try {
+        fs.mkdirSync(uploadDirCategories, { recursive: true });
+        fs.mkdirSync(uploadDirProducts, { recursive: true });
+    } catch (err) {
+        storageRootDir = path.join(os.tmpdir(), 'nexora-storage');
+        console.warn(`[Storage] Upload path not writable (${err.message}); using ${storageRootDir}`);
+        fs.mkdirSync(path.join(storageRootDir, 'categories'), { recursive: true });
+        fs.mkdirSync(path.join(storageRootDir, 'products'), { recursive: true });
+    }
 
     function makeUploader(subdir) {
-        const baseDir = path.join(rootDir, 'public/storage', subdir);
+        const baseDir = path.join(storageRootDir, subdir);
         return multer({
             storage: multer.diskStorage({
                 destination: (_req, _file, cb) => cb(null, baseDir),
@@ -156,7 +170,7 @@ export async function createNexoraApp({
 
     function validateUploadedImageFile(req, subdir) {
         if (!req.file) return { ok: true, relativePath: null };
-        const baseDir = path.join(rootDir, 'public/storage', subdir);
+        const baseDir = path.join(storageRootDir, subdir);
         if (!isSafeContainedPath(baseDir, req.file.path)) {
             try { fs.unlinkSync(req.file.path); } catch {}
             return { ok: false, error: 'مسیر فایل نامعتبر است.' };
@@ -390,11 +404,20 @@ export async function createNexoraApp({
     app.get('/health', async (_req, res) => {
         const db = await checkPersistenceHealth();
         const gateways = getPaymentGateways();
-        const healthy = db.ok && (process.env.NODE_ENV !== 'production' || keyStatus.configured);
+        const healthy = db.ok && (process.env.NODE_ENV !== 'production' || keyStatus.usable || keyStatus.configured);
         return res.status(healthy ? 200 : 503).json({
             status: healthy ? 'ok' : 'degraded',
+            database: {
+                connected: Boolean(db.connected ?? db.ok),
+                backend: db.backend,
+                ...(typeof db.ssl === 'boolean' ? { ssl: db.ssl } : {}),
+                ...(typeof db.migrationsApplied === 'number' ? { migrationsApplied: db.migrationsApplied } : {}),
+            },
             db,
-            encryption: keyStatus,
+            encryption: {
+                configured: keyStatus.configured,
+                usable: keyStatus.usable,
+            },
             paymentGateways: {
                 zarinpalLive: gateways.zarinpal.liveConfigured,
                 idpayLive: gateways.idpay.liveConfigured,

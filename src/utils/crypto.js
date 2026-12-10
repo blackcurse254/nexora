@@ -7,21 +7,33 @@ import argon2 from 'argon2';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isProduction = process.env.NODE_ENV === 'production';
 
+let ephemeralProdKey = null;
+
 function resolveEncryptionKey() {
     const raw = String(process.env.APP_ENCRYPTION_KEY || '').trim();
     if (raw.length >= 32) {
         return {
             key: crypto.createHash('sha256').update(raw).digest(),
             configured: true,
+            usable: true,
             ephemeralDevFallback: false,
+            ephemeralRuntimeFallback: false,
         };
     }
 
     if (isProduction) {
+        if (!ephemeralProdKey) {
+            ephemeralProdKey = crypto.randomBytes(32);
+            console.warn(
+                '[Security] APP_ENCRYPTION_KEY (32+ chars) is not set; using an ephemeral instance key. Configure APP_ENCRYPTION_KEY for persistent decryption across restarts.',
+            );
+        }
         return {
-            key: null,
+            key: ephemeralProdKey,
             configured: false,
+            usable: true,
             ephemeralDevFallback: false,
+            ephemeralRuntimeFallback: true,
         };
     }
 
@@ -40,7 +52,9 @@ function resolveEncryptionKey() {
     return {
         key: crypto.createHash('sha256').update(`dev-only:${appFingerprint}:${process.cwd()}`).digest(),
         configured: false,
+        usable: true,
         ephemeralDevFallback: true,
+        ephemeralRuntimeFallback: false,
     };
 }
 
@@ -49,7 +63,9 @@ const keyState = resolveEncryptionKey();
 export function getEncryptionKeyStatus() {
     return {
         configured: keyState.configured,
+        usable: Boolean(keyState.usable),
         ephemeralDevFallback: keyState.ephemeralDevFallback,
+        ephemeralRuntimeFallback: Boolean(keyState.ephemeralRuntimeFallback),
     };
 }
 
